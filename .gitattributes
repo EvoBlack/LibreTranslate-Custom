@@ -1,3 +1,4 @@
+*.py text eol=lf
 Samanantar.en-mr.en filter=lfs diff=lfs merge=lfs -text
 Samanantar.en-mr.mr filter=lfs diff=lfs merge=lfs -text
 Samanantar.en-mr.xml filter=lfs diff=lfs merge=lfs -text
