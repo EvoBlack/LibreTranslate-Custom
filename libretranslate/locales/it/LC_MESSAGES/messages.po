@@ -6,10 +6,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: LibreTranslate 1.3.8\n"
+"Project-Id-Version: LibreTranslate 1.3.9\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2023-01-05 14:02-0500\n"
-"PO-Revision-Date: 2023-01-05 13:11-0500\n"
+"POT-Creation-Date: 2023-01-06 14:26-0500\n"
+"PO-Revision-Date: 2023-01-06 14:26-0500\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: it <LL@li.org>\n"
 "Language: it\n"
@@ -19,69 +19,69 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Generated-By: Babel 2.11.0\n"
 
-#: libretranslate/app.py:58
+#: libretranslate/app.py:60
 msgid "Invalid JSON format"
 msgstr "Formato JSON non valido"
 
-#: libretranslate/app.py:126 libretranslate/templates/app.js.template:427
+#: libretranslate/app.py:128 libretranslate/templates/app.js.template:427
 msgid "Auto Detect"
 msgstr "Rilevamento automatico"
 
-#: libretranslate/app.py:191
+#: libretranslate/app.py:193
 msgid "Unauthorized"
 msgstr "Non autorizzato"
 
-#: libretranslate/app.py:209
+#: libretranslate/app.py:211
 msgid "Too many request limits violations"
 msgstr "Troppe richieste limitano le violazioni"
 
-#: libretranslate/app.py:218
+#: libretranslate/app.py:220
 msgid "Invalid API key"
 msgstr "Chiave API non valida"
 
-#: libretranslate/app.py:225
+#: libretranslate/app.py:227
 msgid "Please contact the server operator to get an API key"
 msgstr ""
 "Si prega di contattare l'operatore del server per ottenere una chiave API"
 
-#: libretranslate/app.py:227
+#: libretranslate/app.py:229
 #, python-format
 msgid "Visit %(url)s to get an API key"
 msgstr "Visita %(url)s per ottenere una chiave API"
 
-#: libretranslate/app.py:267
+#: libretranslate/app.py:269
 msgid "Slowdown:"
 msgstr "Rallenta:"
 
-#: libretranslate/app.py:458 libretranslate/app.py:460
-#: libretranslate/app.py:462 libretranslate/app.py:674
-#: libretranslate/app.py:676 libretranslate/app.py:678
-#: libretranslate/app.py:829 libretranslate/app.py:978
-#: libretranslate/app.py:980 libretranslate/app.py:982
-#: libretranslate/app.py:984
+#: libretranslate/app.py:467 libretranslate/app.py:469
+#: libretranslate/app.py:471 libretranslate/app.py:683
+#: libretranslate/app.py:685 libretranslate/app.py:687
+#: libretranslate/app.py:838 libretranslate/app.py:987
+#: libretranslate/app.py:989 libretranslate/app.py:991
+#: libretranslate/app.py:993
 #, python-format
 msgid "Invalid request: missing %(name)s parameter"
 msgstr "Richiesta non valida: mancante %(name)s parametro"
 
-#: libretranslate/app.py:471 libretranslate/app.py:483
+#: libretranslate/app.py:480 libretranslate/app.py:492
 #, python-format
 msgid "Invalid request: request (%(size)s) exceeds text limit (%(limit)s)"
 msgstr ""
 "Richiesta non valida: richiesta (%(size)s) supera il limite di testo "
 "(%(limit)s)"
 
-#: libretranslate/app.py:516 libretranslate/app.py:521
-#: libretranslate/app.py:691 libretranslate/app.py:696
+#: libretranslate/app.py:525 libretranslate/app.py:530
+#: libretranslate/app.py:700 libretranslate/app.py:705
 #, python-format
 msgid "%(lang)s is not supported"
 msgstr "%(lang)s non è supportato"
 
-#: libretranslate/app.py:527
+#: libretranslate/app.py:536
 #, python-format
 msgid "%(format)s format is not supported"
 msgstr "%(format)s formato non è supportato"
 
-#: libretranslate/app.py:535 libretranslate/app.py:559
+#: libretranslate/app.py:544 libretranslate/app.py:568
 #, python-format
 msgid ""
 "%(tname)s (%(tcode)s) is not available as a target language from %(sname)s "
@@ -90,28 +90,28 @@ msgstr ""
 "%(tname)s (%(tcode)s) non è disponibile come lingua di destinazione "
 "%(sname)s (%(scode)s)"
 
-#: libretranslate/app.py:580
+#: libretranslate/app.py:589
 #, python-format
 msgid "Cannot translate text: %(text)s"
 msgstr "Non può tradurre il testo: %(text)s"
 
-#: libretranslate/app.py:667 libretranslate/app.py:721
+#: libretranslate/app.py:676 libretranslate/app.py:730
 msgid "Files translation are disabled on this server."
 msgstr "La traduzione dei file è disabilitata su questo server."
 
-#: libretranslate/app.py:681
+#: libretranslate/app.py:690
 msgid "Invalid request: empty file"
 msgstr "Richiesta non valida: file vuoto"
 
-#: libretranslate/app.py:684
+#: libretranslate/app.py:693
 msgid "Invalid request: file format not supported"
 msgstr "Richiesta non valida: formato file non supportato"
 
-#: libretranslate/app.py:729
+#: libretranslate/app.py:738
 msgid "Invalid filename"
 msgstr "Invalid filename"
 
-#: libretranslate/app.py:970
+#: libretranslate/app.py:979
 msgid "Suggestions are disabled on this server."
 msgstr "I suggerimenti sono disabilitati su questo server."
 
@@ -244,32 +244,28 @@ msgid "List of languages"
 msgstr "Elenco delle lingue"
 
 #: libretranslate/locales/.swag.py:3
-#, fuzzy
 msgid "translate"
-msgstr "Traduttore"
+msgstr "tradurre"
 
 #: libretranslate/locales/.swag.py:4
 msgid "Translate text from a language to another"
 msgstr "Tradurre testo da una lingua a un'altra"
 
-#: libretranslate/locales/.swag.py:5 libretranslate/templates/index.html:183
+#: libretranslate/locales/.swag.py:5 libretranslate/templates/index.html:219
 msgid "Translated text"
 msgstr "Tradotto testo"
 
 #: libretranslate/locales/.swag.py:6
-#, fuzzy
 msgid "Invalid request"
-msgstr "Richiesta non valida: file vuoto"
+msgstr "Richiesta non valida"
 
 #: libretranslate/locales/.swag.py:7
-#, fuzzy
 msgid "Translation error"
-msgstr "traduzione"
+msgstr "Errore di traduzione"
 
 #: libretranslate/locales/.swag.py:8
-#, fuzzy
 msgid "Slow down"
-msgstr "Rallenta:"
+msgstr "Rallenta"
 
 #: libretranslate/locales/.swag.py:9
 msgid "Banned"
@@ -280,9 +276,8 @@ msgid "Translate file from a language to another"
 msgstr "Tradurre file da una lingua a un'altra"
 
 #: libretranslate/locales/.swag.py:11
-#, fuzzy
 msgid "Translated file"
-msgstr "Traduci file"
+msgstr "Tradotto file"
 
 #: libretranslate/locales/.swag.py:12
 msgid "Detect the language of a single text"
@@ -305,9 +300,8 @@ msgid "frontend settings"
 msgstr "impostazioni di frontend"
 
 #: libretranslate/locales/.swag.py:17
-#, fuzzy
 msgid "frontend"
-msgstr "impostazioni di frontend"
+msgstr "fronte"
 
 #: libretranslate/locales/.swag.py:18
 msgid "Submit a suggestion to improve a translation"
@@ -318,7 +312,6 @@ msgid "Success"
 msgstr "Successo"
 
 #: libretranslate/locales/.swag.py:20
-#, fuzzy
 msgid "Not authorized"
 msgstr "Non autorizzato"
 
@@ -339,9 +332,8 @@ msgid "Supported target language codes"
 msgstr "Codici di lingua target supportati"
 
 #: libretranslate/locales/.swag.py:25
-#, fuzzy
 msgid "Translated text(s)"
-msgstr "Tradotto testo"
+msgstr "Tradotto testo(i)"
 
 #: libretranslate/locales/.swag.py:26
 msgid "Error message"
@@ -352,9 +344,8 @@ msgid "Reason for slow down"
 msgstr "Ragione per rallentare"
 
 #: libretranslate/locales/.swag.py:28
-#, fuzzy
 msgid "Translated file url"
-msgstr "Traduci file"
+msgstr "Tradotto file url"
 
 #: libretranslate/locales/.swag.py:29
 msgid "Confidence value"
@@ -381,15 +372,15 @@ msgid "Whether submitting suggestions is enabled."
 msgstr "Se presentare suggerimenti è abilitato."
 
 #: libretranslate/locales/.swag.py:35
-#, fuzzy
 msgid "Supported files format"
-msgstr "Formati di file supportati:"
+msgstr "Formato file supportato"
 
 #: libretranslate/locales/.swag.py:36
 msgid "Whether submission was successful"
 msgstr "Se la presentazione è stata di successo"
 
 #: libretranslate/templates/app.js.template:31
+#: libretranslate/templates/app.js.template:275
 #: libretranslate/templates/app.js.template:279
 msgid "Copy text"
 msgstr "Copia testo"
@@ -443,14 +434,14 @@ msgstr "premere il link \"Get API Key\"."
 msgid "contact the server operator."
 msgstr "contattare l'operatore del server."
 
-#: libretranslate/templates/index.html:6
-#: libretranslate/templates/index.html:26
-#: libretranslate/templates/index.html:297
+#: libretranslate/templates/index.html:8
+#: libretranslate/templates/index.html:25
+#: libretranslate/templates/index.html:333
 msgid "Free and Open Source Machine Translation API"
 msgstr "API di traduzione automatica gratuita e open source"
 
-#: libretranslate/templates/index.html:8
-#: libretranslate/templates/index.html:30
+#: libretranslate/templates/index.html:10
+#: libretranslate/templates/index.html:29
 msgid ""
 "Free and Open Source Machine Translation API. Self-hosted, offline capable "
 "and easy to setup. Run your own API server in just a few minutes."
@@ -459,111 +450,132 @@ msgstr ""
 " grado e facile da configurare. Eseguire il proprio server API in pochi "
 "minuti."
 
-#: libretranslate/templates/index.html:9
+#: libretranslate/templates/index.html:11
 msgid "translation"
 msgstr "traduzione"
 
-#: libretranslate/templates/index.html:9
+#: libretranslate/templates/index.html:11
 msgid "api"
 msgstr "api"
 
 #: libretranslate/templates/index.html:64
-#: libretranslate/templates/index.html:75
 msgid "API Docs"
 msgstr "API"
 
 #: libretranslate/templates/index.html:66
-#: libretranslate/templates/index.html:77
 msgid "Get API Key"
 msgstr "Ottieni API Chiave"
 
 #: libretranslate/templates/index.html:68
-#: libretranslate/templates/index.html:79
 msgid "GitHub"
 msgstr "GitHub"
 
-#: libretranslate/templates/index.html:81
+#: libretranslate/templates/index.html:70
 msgid "Set API Key"
 msgstr "Set API Chiave"
 
-#: libretranslate/templates/index.html:118
+#: libretranslate/templates/index.html:72
+msgid "Change language"
+msgstr "Cambia la lingua"
+
+#: libretranslate/templates/index.html:78
+msgid "Edit"
+msgstr "Modifica"
+
+#: libretranslate/templates/index.html:154
 msgid "Dismiss"
 msgstr "Oggetto"
 
-#: libretranslate/templates/index.html:132
+#: libretranslate/templates/index.html:168
 msgid "Translation API"
 msgstr "API di traduzione"
 
-#: libretranslate/templates/index.html:136
+#: libretranslate/templates/index.html:172
 msgid "Translate Text"
 msgstr "Traduzione"
 
-#: libretranslate/templates/index.html:140
+#: libretranslate/templates/index.html:176
 msgid "Translate Files"
 msgstr "Traduci file"
 
-#: libretranslate/templates/index.html:146
+#: libretranslate/templates/index.html:182
 msgid "Translate from"
 msgstr "Traduttore da"
 
-#: libretranslate/templates/index.html:159
+#: libretranslate/templates/index.html:192
+msgid "Swap source and target languages"
+msgstr "Swap sorgente e lingue di destinazione"
+
+#: libretranslate/templates/index.html:195
 msgid "Translate into"
 msgstr "Traduzione"
 
-#: libretranslate/templates/index.html:171
+#: libretranslate/templates/index.html:207
 msgid "Text to translate"
 msgstr "Testo da tradurre"
 
-#: libretranslate/templates/index.html:191
+#: libretranslate/templates/index.html:210
+msgid "Delete text"
+msgstr "Eliminare il testo"
+
+#: libretranslate/templates/index.html:223
+msgid "Suggest translation"
+msgstr "Suggerisci la traduzione"
+
+#: libretranslate/templates/index.html:227
 msgid "Cancel"
 msgstr "Annulla"
 
-#: libretranslate/templates/index.html:194
+#: libretranslate/templates/index.html:230
 msgid "Send"
 msgstr "Invia"
 
-#: libretranslate/templates/index.html:210
+#: libretranslate/templates/index.html:246
 msgid "Supported file formats:"
 msgstr "Formati di file supportati:"
 
-#: libretranslate/templates/index.html:214
+#: libretranslate/templates/index.html:250
 msgid "File"
 msgstr "File"
 
-#: libretranslate/templates/index.html:236
+#: libretranslate/templates/index.html:265
+msgid "Remove file"
+msgstr "Rimuovi file"
+
+#: libretranslate/templates/index.html:272
 msgid "Translate"
 msgstr "Traduttore"
 
-#: libretranslate/templates/index.html:237
-#: libretranslate/templates/index.html:281
+#: libretranslate/templates/index.html:273
+#: libretranslate/templates/index.html:317
 msgid "Download"
 msgstr "Scarica"
 
-#: libretranslate/templates/index.html:256
+#: libretranslate/templates/index.html:292
 msgid "Request"
 msgstr "Richiesta"
 
-#: libretranslate/templates/index.html:261
+#: libretranslate/templates/index.html:297
 msgid "Response"
 msgstr "Risposta"
 
-#: libretranslate/templates/index.html:276
+#: libretranslate/templates/index.html:312
 msgid "Open Source Machine Translation API"
 msgstr "API di traduzione automatica Open Source"
 
-#: libretranslate/templates/index.html:277
+#: libretranslate/templates/index.html:313
 msgid "Self-Hosted. Offline Capable. Easy to Setup."
 msgstr "Ossessionato. Offline Capable. Facile da configurare."
 
-#: libretranslate/templates/index.html:296
+#: libretranslate/templates/index.html:332
 msgid "LibreTranslate"
 msgstr "LibreTranslate"
 
-#: libretranslate/templates/index.html:298
+#: libretranslate/templates/index.html:334
 msgid "License:"
 msgstr "Licenza:"
 
-#: libretranslate/templates/index.html:301
+#: libretranslate/templates/index.html:337
 #, python-format
 msgid ""
 "This public API should be used for testing, personal or infrequent use. If "
@@ -574,21 +586,21 @@ msgstr ""
 "infrequente. Se hai intenzione di eseguire un'applicazione in produzione, "
 "per favore %(host_server)s o %(get_api_key)s."
 
-#: libretranslate/templates/index.html:301
+#: libretranslate/templates/index.html:337
 msgid "host your own server"
 msgstr "host tuo server"
 
-#: libretranslate/templates/index.html:301
+#: libretranslate/templates/index.html:337
 msgid "get an API key"
 msgstr "ottenere una chiave API"
 
-#: libretranslate/templates/index.html:309
+#: libretranslate/templates/index.html:345
 #, python-format
 msgid "Made with %(heart)s by %(contributors)s and powered by %(engine)s"
 msgstr ""
 "Realizzato con %(heart)s di %(contributors)s e alimentato da %(engine)s"
 
-#: libretranslate/templates/index.html:309
+#: libretranslate/templates/index.html:345
 #, python-format
 msgid "%(libretranslate)s Contributors"
 msgstr "%(libretranslate)s Contributori"
