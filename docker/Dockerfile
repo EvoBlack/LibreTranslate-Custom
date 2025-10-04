@@ -40,8 +40,9 @@ RUN ./venv/bin/pip install Babel==2.12.1 \
 # ------------------------------
 FROM python:3.11.11-slim-bullseye
 
-# Default environment variable
+# Default environment variables
 ENV PORT=5000
+ENV LT_SKIP_MODEL_INSTALL=true
 
 # Create non-root user
 RUN addgroup --system --gid 1032 libretranslate \

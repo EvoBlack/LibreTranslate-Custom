@@ -27,6 +27,7 @@ FROM python:3.11.11-slim-bullseye
 
 ARG with_models=false
 ARG models=""
+ENV LT_SKIP_MODEL_INSTALL=true
 
 RUN addgroup --system --gid 1032 libretranslate && adduser --system --uid 1032 libretranslate && mkdir -p /home/libretranslate/.local && chown -R libretranslate:libretranslate /home/libretranslate/.local
 USER libretranslate

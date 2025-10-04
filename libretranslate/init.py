@@ -1,4 +1,5 @@
 
+import os
 from argostranslate import package, translate
 from packaging import version
 
@@ -7,6 +8,10 @@ import libretranslate.language
 
 def boot(load_only=None, update_models=False, install_models=False):
     try:
+        # Allow skipping model installation at runtime via environment variable
+        if os.environ.get('LT_SKIP_MODEL_INSTALL', '').lower() in ['1', 'true', 'yes', 'y']:
+            print("LT_SKIP_MODEL_INSTALL is set; skipping model install/update at runtime")
+            return
         if update_models:
             check_and_install_models(load_only_lang_codes=load_only, update=update_models)
         else:
