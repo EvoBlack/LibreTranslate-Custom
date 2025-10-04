@@ -940,72 +940,72 @@ def create_app(args):
                   type: string
                   description: Error message
         """
-    if args.disable_files_translation:
-      abort(403, description=_("Files translation are disabled on this server."))
+        if args.disable_files_translation:
+            abort(403, description=_("Files translation are disabled on this server."))
 
-    if not _HAS_ARGOSFILES:
-      abort(503, description=_("File translation is not available on this instance (missing optional dependency)."))
+        if not _HAS_ARGOSFILES:
+            abort(503, description=_("File translation is not available on this instance (missing optional dependency)."))
 
-    source_lang = iso2model(request.form.get("source"))
-    target_lang = iso2model(request.form.get("target"))
-    file = request.files['file']
-    char_limit = get_char_limit(args.char_limit, api_keys_db)
+        source_lang = iso2model(request.form.get("source"))
+        target_lang = iso2model(request.form.get("target"))
+        file = request.files['file']
+        char_limit = get_char_limit(args.char_limit, api_keys_db)
 
-    if not file:
-        abort(400, description=_("Invalid request: missing %(name)s parameter", name='file'))
-    if not source_lang:
-        abort(400, description=_("Invalid request: missing %(name)s parameter", name='source'))
-    if not target_lang:
-        abort(400, description=_("Invalid request: missing %(name)s parameter", name='target'))
+        if not file:
+            abort(400, description=_("Invalid request: missing %(name)s parameter", name='file'))
+        if not source_lang:
+            abort(400, description=_("Invalid request: missing %(name)s parameter", name='source'))
+        if not target_lang:
+            abort(400, description=_("Invalid request: missing %(name)s parameter", name='target'))
 
-    if file.filename == '':
-        abort(400, description=_("Invalid request: empty file"))
+        if file.filename == '':
+            abort(400, description=_("Invalid request: empty file"))
 
-    if os.path.splitext(file.filename)[1] not in frontend_argos_supported_files_format:
-        abort(400, description=_("Invalid request: file format not supported"))
+        if os.path.splitext(file.filename)[1] not in frontend_argos_supported_files_format:
+            abort(400, description=_("Invalid request: file format not supported"))
 
-    src_lang = next(iter([l for l in languages if l.code == source_lang]), None)
+        src_lang = next(iter([l for l in languages if l.code == source_lang]), None)
 
-    if src_lang is None and source_lang != "auto":
-        abort(400, description=_("%(lang)s is not supported", lang=source_lang))
+        if src_lang is None and source_lang != "auto":
+            abort(400, description=_("%(lang)s is not supported", lang=source_lang))
 
-    tgt_lang = next(iter([l for l in languages if l.code == target_lang]), None)
+        tgt_lang = next(iter([l for l in languages if l.code == target_lang]), None)
 
-    if tgt_lang is None:
-        abort(400, description=_("%(lang)s is not supported", lang=target_lang))
+        if tgt_lang is None:
+            abort(400, description=_("%(lang)s is not supported", lang=target_lang))
 
-    try:
-        filename = str(uuid.uuid4()) + '.' + secure_filename(file.filename)
-        filepath = os.path.join(get_upload_dir(), filename)
+        try:
+            filename = str(uuid.uuid4()) + '.' + secure_filename(file.filename)
+            filepath = os.path.join(get_upload_dir(), filename)
 
-        file.save(filepath)
+            file.save(filepath)
 
-        # Not an exact science: take the number of bytes and divide by
-        # the character limit. Assuming a plain text file, this will
-        # set the cost of the request to N = bytes / char_limit, which is
-        # roughly equivalent to a batch process of N batches assuming
-        # each batch uses all available limits
-        if char_limit > 0:
-            request.req_cost = max(1, int(os.path.getsize(filepath) / char_limit))
+            # Not an exact science: take the number of bytes and divide by
+            # the character limit. Assuming a plain text file, this will
+            # set the cost of the request to N = bytes / char_limit, which is
+            # roughly equivalent to a batch process of N batches assuming
+            # each batch uses all available limits
+            if char_limit > 0:
+                request.req_cost = max(1, int(os.path.getsize(filepath) / char_limit))
 
-        if source_lang == "auto":
-            src_texts = argostranslatefiles.get_texts(filepath)
-            candidate_langs = detect_languages(src_texts)
-            detected_src_lang = candidate_langs[0]
-            src_lang = next(iter([l for l in languages if l.code == detected_src_lang["language"]]), None)
-            if src_lang is None:
-                abort(400, description=_("%(lang)s is not supported", lang=detected_src_lang["language"]))
+            if source_lang == "auto":
+                src_texts = argostranslatefiles.get_texts(filepath)
+                candidate_langs = detect_languages(src_texts)
+                detected_src_lang = candidate_langs[0]
+                src_lang = next(iter([l for l in languages if l.code == detected_src_lang["language"]]), None)
+                if src_lang is None:
+                    abort(400, description=_("%(lang)s is not supported", lang=detected_src_lang["language"]))
 
-        translated_file_path = argostranslatefiles.translate_file(src_lang.get_translation(tgt_lang), filepath)
-        translated_filename = os.path.basename(translated_file_path)
+            translated_file_path = argostranslatefiles.translate_file(src_lang.get_translation(tgt_lang), filepath)
+            translated_filename = os.path.basename(translated_file_path)
 
-        return jsonify(
-            {
-                "translatedFileUrl": url_for('Main app.download_file', filename=translated_filename, _external=True)
-            }
-        )
-    except Exception as e:
-        abort(500, description=e)
+            return jsonify(
+                {
+                    "translatedFileUrl": url_for('Main app.download_file', filename=translated_filename, _external=True)
+                }
+            )
+        except Exception as e:
+            abort(500, description=e)
 
     @bp.get("/download_file/<string:filename>")
     def download_file(filename: str):
