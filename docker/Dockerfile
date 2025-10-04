@@ -64,6 +64,5 @@ RUN if [ "$with_models" = "true" ]; then \
 # Expose port
 EXPOSE ${PORT}
 
-# Start the application
-ENTRYPOINT ./venv/bin/libretranslate --host 0.0.0.0 --port $PORT
-
+# Start the application using a shell to ensure $PORT expansion
+ENTRYPOINT ["/bin/sh", "-c", "./venv/bin/libretranslate --host 0.0.0.0 --port $PORT"]
