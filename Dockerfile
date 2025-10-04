@@ -25,9 +25,10 @@ RUN ./venv/bin/pip install Babel==2.12.1 && ./venv/bin/python scripts/compile_lo
 
 FROM python:3.11.11-slim-bullseye
 
-ARG with_models=false
-ARG models=""
-ENV LT_SKIP_MODEL_INSTALL=true
+ARG with_models=true
+ARG models="en,hi,es,fr,de"
+ENV LT_SKIP_MODEL_INSTALL=false
+ENV LT_LOAD_ONLY=en,hi,es,fr,de
 
 RUN addgroup --system --gid 1032 libretranslate && adduser --system --uid 1032 libretranslate && mkdir -p /home/libretranslate/.local && chown -R libretranslate:libretranslate /home/libretranslate/.local
 USER libretranslate
@@ -49,5 +50,5 @@ RUN if [ "$with_models" = "true" ]; then  \
 EXPOSE 5000
 # Use /bin/sh -c so the shell inside the container expands $PORT at runtime.
 # Provide a default port (5000) if PORT is unset or empty to avoid passing an empty string.
-ENTRYPOINT ["/bin/sh", "-c", "exec ./venv/bin/libretranslate --host 0.0.0.0 --port \"${PORT:-5000}\""]
+ENTRYPOINT ["/bin/sh", "-c", "exec ./venv/bin/libretranslate --host 0.0.0.0 --port \"${PORT:-5000}\" --load-only en,hi,es,fr,de"]
 
