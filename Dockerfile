@@ -43,5 +43,6 @@ RUN if [ "$with_models" = "true" ]; then  \
   fi
 
 EXPOSE 5000
-ENTRYPOINT [ "./venv/bin/libretranslate", "--host", "0.0.0.0", "--port", "${PORT}" ]
+# Use /bin/sh -c so the shell inside the container expands $PORT at runtime
+ENTRYPOINT ["/bin/sh", "-c", "exec ./venv/bin/libretranslate --host 0.0.0.0 --port \"$PORT\""]
 
