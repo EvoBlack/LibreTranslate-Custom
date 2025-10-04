@@ -65,4 +65,5 @@ RUN if [ "$with_models" = "true" ]; then \
 EXPOSE ${PORT}
 
 # Start the application
-ENTRYPOINT ./venv/bin/libretranslate --host 0.0.0.0 --port ${PORT}
+ENTRYPOINT ./venv/bin/libretranslate --host 0.0.0.0 --port $PORT
+
