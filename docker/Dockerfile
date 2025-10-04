@@ -21,6 +21,9 @@ RUN python -m venv venv && ./venv/bin/pip install --no-cache-dir --upgrade pip
 # Copy project files
 COPY . .
 
+# Make entrypoint executable in the builder image so the exec bit is preserved when copying
+RUN chmod +x /app/docker/entrypoint.sh
+
 # Install dependencies and compile translations
 RUN ./venv/bin/pip install Babel==2.12.1 \
     && ./venv/bin/python scripts/compile_locales.py \
@@ -50,6 +53,9 @@ WORKDIR /app
 COPY --from=builder --chown=1032:1032 /app /app
 COPY --from=builder --chown=1032:1032 /app/venv/bin/ltmanage /usr/bin/
 
+# Copy entrypoint from builder (keeps exec bit) into final image
+COPY --from=builder --chown=1032:1032 /app/docker/entrypoint.sh /app/entrypoint.sh
+
 # Optional: Install language models if requested
 ARG with_models=false
 ARG models=""
@@ -64,5 +70,5 @@ RUN if [ "$with_models" = "true" ]; then \
 # Expose port
 EXPOSE ${PORT}
 
-# Start the application using a shell to ensure $PORT expansion
-ENTRYPOINT /bin/sh -c "echo \"--- Environment Variables ---\" && printenv && echo \"--- Starting App ---\" && ./venv/bin/libretranslate --host 0.0.0.0 --port \"$PORT\""
+# Use the entrypoint script which expands $PORT reliably and is executable
+ENTRYPOINT ["/app/entrypoint.sh"]
