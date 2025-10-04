@@ -9,8 +9,18 @@ from functools import wraps
 from html import unescape
 from timeit import default_timer
 
-import argostranslatefiles
-from argostranslatefiles import get_supported_formats
+try:
+  import argostranslatefiles
+  from argostranslatefiles import get_supported_formats
+  _HAS_ARGOSFILES = True
+except Exception:
+  # Optional dependency not available. Provide a safe fallback so the server
+  # can start without file-translation support.
+  argostranslatefiles = None
+  _HAS_ARGOSFILES = False
+
+  def get_supported_formats():
+    return []
 from flask import Blueprint, Flask, Response, abort, jsonify, render_template, request, send_file, session, url_for, make_response
 from flask_babel import Babel
 from flask_session import Session
@@ -183,106 +193,122 @@ def detect_translatable(src_texts):
 
 
 def create_app(args):
-    from libretranslate.init import boot
+  from libretranslate.init import boot
 
-    boot(args.load_only, args.update_models, args.force_update_models)
+  boot(args.load_only, args.update_models, args.force_update_models)
 
-    from libretranslate.language import load_languages
+  from libretranslate.language import load_languages
 
-    swagger_url = args.url_prefix + "/docs"  # Swagger UI (w/o trailing '/')
-    api_url = "/spec"
+  swagger_url = args.url_prefix + "/docs"  # Swagger UI (w/o trailing '/')
+  api_url = "/spec"
 
-    bp = Blueprint('Main app', __name__)
+  bp = Blueprint('Main app', __name__)
 
-    storage.setup(args.shared_storage)
+  storage.setup(args.shared_storage)
 
-    if not args.disable_files_translation:
-        remove_translated_files.setup(get_upload_dir())
-    languages = load_languages()
-    language_pairs = {}
-    for lang in languages:
-        language_pairs[lang.code] = sorted([l.to_lang.code for l in lang.translations_from])
+  if not args.disable_files_translation:
+    remove_translated_files.setup(get_upload_dir())
 
-    # Map userdefined frontend languages to argos language object.
-    if args.frontend_language_source == "auto":
-        frontend_argos_language_source = type(
-            "obj", (object,), {"code": "auto", "name": _("Auto Detect")}
-        )
-    else:
-        frontend_argos_language_source = next(
-            iter([l for l in languages if l.code == args.frontend_language_source]),
-            None,
-        )
-    if frontend_argos_language_source is None:
-        frontend_argos_language_source = languages[0]
+  languages = load_languages()
 
+  # If there are no installed languages (e.g. models were skipped on this host),
+  # avoid crashing by providing a minimal fallback language. Translations will
+  # be unavailable until models are installed, but the web service can start.
+  if not languages:
+    print("WARNING: No installed translation models found. Starting with fallback 'en' language; translations will be unavailable until models are installed.")
 
-    language_target_fallback = languages[1] if len(languages) >= 2 else languages[0]
+    class _FallbackLang:
+      def __init__(self, code):
+        self.code = code
+        self.translations_from = []
+        self.to_lang = type('T', (), {'code': code})
 
-    if args.frontend_language_target == "locale":
-      def resolve_language_locale():
-          loc = get_locale()
-          language_target = next(
-              iter([l for l in languages if l.code == loc]), None
-          )
-          if language_target is None:
-            language_target = language_target_fallback
-          return language_target
+    # Create at least two fallback languages to ensure we have fallback options
+    languages = [_FallbackLang('en'), _FallbackLang('en')]
 
-      frontend_argos_language_target = resolve_language_locale
-    else:
+  language_pairs = {}
+  for lang in languages:
+    language_pairs[lang.code] = sorted([l.to_lang.code for l in lang.translations_from])
+
+  # Map user defined frontend languages to argos language object.
+  if args.frontend_language_source == "auto":
+    frontend_argos_language_source = type(
+      "obj", (object,), {"code": "auto", "name": _("Auto Detect")}
+    )
+  else:
+    frontend_argos_language_source = next(
+      iter([l for l in languages if l.code == args.frontend_language_source]),
+      None,
+    )
+  if frontend_argos_language_source is None:
+    frontend_argos_language_source = languages[0]
+
+  language_target_fallback = languages[1] if len(languages) >= 2 else languages[0]
+
+  if args.frontend_language_target == "locale":
+    def resolve_language_locale():
+      loc = get_locale()
       language_target = next(
-          iter([l for l in languages if l.code == args.frontend_language_target]), None
+        iter([l for l in languages if l.code == loc]), None
       )
       if language_target is None:
         language_target = language_target_fallback
-      frontend_argos_language_target = lambda: language_target
+      return language_target
 
-    frontend_argos_supported_files_format = []
+    frontend_argos_language_target = resolve_language_locale
+  else:
+    language_target = next(
+      iter([l for l in languages if l.code == args.frontend_language_target]), None
+    )
+    if language_target is None:
+      language_target = language_target_fallback
+    frontend_argos_language_target = lambda: language_target
 
-    for file_format in get_supported_formats():
-        for ff in file_format.supported_file_extensions:
-            frontend_argos_supported_files_format.append(ff)
+  frontend_argos_supported_files_format = []
 
+  for file_format in get_supported_formats():
+    for ff in file_format.supported_file_extensions:
+      frontend_argos_supported_files_format.append(ff)
+
+  api_keys_db = None
+
+  if args.req_limit > 0 or args.api_keys or args.daily_req_limit > 0 or args.hourly_req_limit > 0:
     api_keys_db = None
+    if args.api_keys:
+      api_keys_db = RemoteDatabase(args.api_keys_remote) if args.api_keys_remote else Database(args.api_keys_db_path)
 
-    if args.req_limit > 0 or args.api_keys or args.daily_req_limit > 0 or args.hourly_req_limit > 0:
-        api_keys_db = None
-        if args.api_keys:
-            api_keys_db = RemoteDatabase(args.api_keys_remote) if args.api_keys_remote else Database(args.api_keys_db_path)
+    from flask_limiter import Limiter
 
-        from flask_limiter import Limiter
+    def limits_cost():
+      req_cost = getattr(request, 'req_cost', 1)
+      if args.req_time_cost > 0:
+        return max(req_cost, int(math.ceil(getattr(request, 'duration', 0) / args.req_time_cost)))
+      else:
+        return req_cost
 
-        def limits_cost():
-          req_cost = getattr(request, 'req_cost', 1)
-          if args.req_time_cost > 0:
-            return max(req_cost, int(math.ceil(getattr(request, 'duration', 0) / args.req_time_cost)))
-          else:
-            return req_cost
+    def get_limits_key_func():
+      if args.api_keys:
+        def func():
+          ak = get_req_api_key()
+          return ak if ak else get_remote_address()
+        return func
+      else:
+        return get_remote_address
 
-        def get_limits_key_func():
-          if args.api_keys:
-            def func():
-              ak = get_req_api_key()
-              return ak if ak else get_remote_address()
-            return func
-          else:
-            return get_remote_address
+    limiter = Limiter(
+      key_func=get_limits_key_func(),
+      default_limits=get_routes_limits(
+        args, api_keys_db
+      ),
+      storage_uri=args.req_limit_storage,
+      default_limits_deduct_when=lambda req: True, # Force cost to be called after the request
+      default_limits_cost=limits_cost,
+      strategy="moving-window",
+    )
+  else:
+    from .no_limiter import Limiter
 
-        limiter = Limiter(
-            key_func=get_limits_key_func(),
-            default_limits=get_routes_limits(
-                args, api_keys_db
-            ),
-            storage_uri=args.req_limit_storage,
-            default_limits_deduct_when=lambda req: True, # Force cost to be called after the request
-            default_limits_cost=limits_cost,
-            strategy="moving-window",
-        )
-    else:
-        from .no_limiter import Limiter
-
-        limiter = Limiter()
+    limiter = Limiter()
 
     if not "gunicorn" in os.environ.get("SERVER_SOFTWARE", ""):
       # Gunicorn starts the scheduler in the master process
@@ -914,69 +940,72 @@ def create_app(args):
                   type: string
                   description: Error message
         """
-        if args.disable_files_translation:
-            abort(403, description=_("Files translation are disabled on this server."))
+    if args.disable_files_translation:
+      abort(403, description=_("Files translation are disabled on this server."))
 
-        source_lang = iso2model(request.form.get("source"))
-        target_lang = iso2model(request.form.get("target"))
-        file = request.files['file']
-        char_limit = get_char_limit(args.char_limit, api_keys_db)
+    if not _HAS_ARGOSFILES:
+      abort(503, description=_("File translation is not available on this instance (missing optional dependency)."))
 
-        if not file:
-            abort(400, description=_("Invalid request: missing %(name)s parameter", name='file'))
-        if not source_lang:
-            abort(400, description=_("Invalid request: missing %(name)s parameter", name='source'))
-        if not target_lang:
-            abort(400, description=_("Invalid request: missing %(name)s parameter", name='target'))
+    source_lang = iso2model(request.form.get("source"))
+    target_lang = iso2model(request.form.get("target"))
+    file = request.files['file']
+    char_limit = get_char_limit(args.char_limit, api_keys_db)
 
-        if file.filename == '':
-            abort(400, description=_("Invalid request: empty file"))
+    if not file:
+        abort(400, description=_("Invalid request: missing %(name)s parameter", name='file'))
+    if not source_lang:
+        abort(400, description=_("Invalid request: missing %(name)s parameter", name='source'))
+    if not target_lang:
+        abort(400, description=_("Invalid request: missing %(name)s parameter", name='target'))
 
-        if os.path.splitext(file.filename)[1] not in frontend_argos_supported_files_format:
-            abort(400, description=_("Invalid request: file format not supported"))
+    if file.filename == '':
+        abort(400, description=_("Invalid request: empty file"))
 
-        src_lang = next(iter([l for l in languages if l.code == source_lang]), None)
+    if os.path.splitext(file.filename)[1] not in frontend_argos_supported_files_format:
+        abort(400, description=_("Invalid request: file format not supported"))
 
-        if src_lang is None and source_lang != "auto":
-            abort(400, description=_("%(lang)s is not supported", lang=source_lang))
+    src_lang = next(iter([l for l in languages if l.code == source_lang]), None)
 
-        tgt_lang = next(iter([l for l in languages if l.code == target_lang]), None)
+    if src_lang is None and source_lang != "auto":
+        abort(400, description=_("%(lang)s is not supported", lang=source_lang))
 
-        if tgt_lang is None:
-            abort(400, description=_("%(lang)s is not supported", lang=target_lang))
+    tgt_lang = next(iter([l for l in languages if l.code == target_lang]), None)
 
-        try:
-            filename = str(uuid.uuid4()) + '.' + secure_filename(file.filename)
-            filepath = os.path.join(get_upload_dir(), filename)
+    if tgt_lang is None:
+        abort(400, description=_("%(lang)s is not supported", lang=target_lang))
 
-            file.save(filepath)
+    try:
+        filename = str(uuid.uuid4()) + '.' + secure_filename(file.filename)
+        filepath = os.path.join(get_upload_dir(), filename)
 
-            # Not an exact science: take the number of bytes and divide by
-            # the character limit. Assuming a plain text file, this will
-            # set the cost of the request to N = bytes / char_limit, which is
-            # roughly equivalent to a batch process of N batches assuming
-            # each batch uses all available limits
-            if char_limit > 0:
-                request.req_cost = max(1, int(os.path.getsize(filepath) / char_limit))
+        file.save(filepath)
 
-            if source_lang == "auto":
-                src_texts = argostranslatefiles.get_texts(filepath)
-                candidate_langs = detect_languages(src_texts)
-                detected_src_lang = candidate_langs[0]
-                src_lang = next(iter([l for l in languages if l.code == detected_src_lang["language"]]), None)
-                if src_lang is None:
-                    abort(400, description=_("%(lang)s is not supported", lang=detected_src_lang["language"]))
+        # Not an exact science: take the number of bytes and divide by
+        # the character limit. Assuming a plain text file, this will
+        # set the cost of the request to N = bytes / char_limit, which is
+        # roughly equivalent to a batch process of N batches assuming
+        # each batch uses all available limits
+        if char_limit > 0:
+            request.req_cost = max(1, int(os.path.getsize(filepath) / char_limit))
 
-            translated_file_path = argostranslatefiles.translate_file(src_lang.get_translation(tgt_lang), filepath)
-            translated_filename = os.path.basename(translated_file_path)
+        if source_lang == "auto":
+            src_texts = argostranslatefiles.get_texts(filepath)
+            candidate_langs = detect_languages(src_texts)
+            detected_src_lang = candidate_langs[0]
+            src_lang = next(iter([l for l in languages if l.code == detected_src_lang["language"]]), None)
+            if src_lang is None:
+                abort(400, description=_("%(lang)s is not supported", lang=detected_src_lang["language"]))
 
-            return jsonify(
-                {
-                    "translatedFileUrl": url_for('Main app.download_file', filename=translated_filename, _external=True)
-                }
-            )
-        except Exception as e:
-            abort(500, description=e)
+        translated_file_path = argostranslatefiles.translate_file(src_lang.get_translation(tgt_lang), filepath)
+        translated_filename = os.path.basename(translated_file_path)
+
+        return jsonify(
+            {
+                "translatedFileUrl": url_for('Main app.download_file', filename=translated_filename, _external=True)
+            }
+        )
+    except Exception as e:
+        abort(500, description=e)
 
     @bp.get("/download_file/<string:filename>")
     def download_file(filename: str):
