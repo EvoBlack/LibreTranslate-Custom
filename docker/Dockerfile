@@ -8,6 +8,9 @@ WORKDIR /app
 # Avoid interactive prompts during apt installs
 ARG DEBIAN_FRONTEND=noninteractive
 
+# Build-time arg to avoid installing heavy packages like torch during CI/platform builds
+ARG INSTALL_TORCH=false
+
 # Install build dependencies
 RUN apt-get update -qq \
     && apt-get install -y --no-install-recommends pkg-config gcc g++ \
@@ -27,7 +30,7 @@ RUN chmod +x /app/docker/entrypoint.sh
 # Install dependencies and compile translations
 RUN ./venv/bin/pip install Babel==2.12.1 \
     && ./venv/bin/python scripts/compile_locales.py \
-    && ./venv/bin/pip install torch==2.2.0 --extra-index-url https://download.pytorch.org/whl/cpu \
+    && if [ "$INSTALL_TORCH" = "true" ]; then ./venv/bin/pip install torch==2.2.0 --extra-index-url https://download.pytorch.org/whl/cpu; fi \
     && ./venv/bin/pip install "numpy<2" \
     && ./venv/bin/pip install . \
     && ./venv/bin/pip cache purge
