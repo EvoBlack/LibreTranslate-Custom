@@ -3,15 +3,16 @@ name: Run tests
 on:
   workflow_dispatch:
   workflow_call:
-  pull_request:
-    branches: [ main ]
-  push:
-    branches: [ main ]
-    paths:
-    - '*.py'
-    - 'requirements.txt'
-    - 'libretranslate/**'
-    - '.github/workflows/run-tests.yml'
+  # Disabled for custom deployment - using Render instead of full CI
+  # pull_request:
+  #   branches: [ main ]
+  # push:
+  #   branches: [ main ]
+  #   paths:
+  #   - '*.py'
+  #   - 'requirements.txt'
+  #   - 'libretranslate/**'
+  #   - '.github/workflows/run-tests.yml'
 
 jobs:
 
