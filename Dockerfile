@@ -41,17 +41,8 @@ WORKDIR /app
 
 COPY --from=builder --chown=1032:1032 /app/venv/bin/ltmanage /usr/bin/
 
-RUN if [ "$with_models" = "true" ]; then  \
-  # Use pre-downloaded samantar-based Marathi model and install requested models only
-  if [ ! -z "$models" ]; then \
-    ./venv/bin/python scripts/install_models.py --load_only_lang_codes "$models"; \
-  else \
-    ./venv/bin/python scripts/install_models.py; \
-  fi \
-  fi
-
 EXPOSE 5000
-# Use /bin/sh -c so the shell inside the container expands $PORT at runtime.
-# Provide a default port (5000) if PORT is unset or empty to avoid passing an empty string.
-ENTRYPOINT ["/bin/sh", "-c", "exec ./venv/bin/libretranslate --host 0.0.0.0 --port \"${PORT:-5000}\" --load-only en,hi,mr"]
+# Start the server from this repository's code instead of the pip CLI.
+# Use a login shell so the container expands $PORT at runtime and we run our local main.py.
+ENTRYPOINT ["/bin/sh", "-c", "exec ./venv/bin/python main.py --host 0.0.0.0 --port \"${PORT:-5000}\" --load-only en,hi,mr --threads 4"]
 

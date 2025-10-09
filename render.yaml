@@ -5,15 +5,17 @@ services:
     buildCommand: |
       pip uninstall -y libretranslate || true
       pip install --no-cache-dir -e .
-      # Install only en,hi via Argos; 'mr' provided by local HF model directory
-      python scripts/install_models.py --load_only_lang_codes en,hi
-    startCommand: python -c "import libretranslate,sys; print('Using:', libretranslate.__file__)" && python -m libretranslate --host 0.0.0.0 --port $PORT --load-only en,hi,mr
+    startCommand: python main.py --host 0.0.0.0 --port $PORT --load-only en,hi,mr --threads 4
     envVars:
+      - key: PORT
+        value: 5000
       - key: LT_LOAD_ONLY
         value: en,hi,mr
+      - key: LT_SKIP_MODEL_INSTALL
+        value: true
       - key: LT_UPDATE_MODELS
         value: false
-      - key: LT_SKIP_MODEL_INSTALL
+      - key: LT_WITH_MODELS
         value: false
       - key: PYTHON_VERSION
         value: 3.11.11
