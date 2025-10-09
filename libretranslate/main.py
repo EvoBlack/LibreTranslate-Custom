@@ -260,7 +260,8 @@ def main():
             args.url_prefix: create_app(args)
         })
     else:
-        app = DispatcherMiddleware(create_app(args))
+        # No URL prefix: use the Flask app directly
+        app = create_app(args)
 
     if '--wsgi' in sys.argv:
         return app
