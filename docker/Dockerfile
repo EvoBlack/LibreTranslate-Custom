@@ -44,6 +44,7 @@ FROM python:3.11.11-slim-bullseye
 ENV PORT=5000
 ENV LT_SKIP_MODEL_INSTALL=false
 ENV LT_LOAD_ONLY=en,hi,mr
+ENV LT_INSTALL_MODELS=true
 
 # Create non-root user
 RUN addgroup --system --gid 1032 libretranslate \

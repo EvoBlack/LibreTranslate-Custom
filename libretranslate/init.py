@@ -12,10 +12,15 @@ def boot(load_only=None, update_models=False, install_models=False):
         if os.environ.get('LT_SKIP_MODEL_INSTALL', '').lower() in ['1', 'true', 'yes', 'y']:
             print("LT_SKIP_MODEL_INSTALL is set; skipping model install/update at runtime")
             return
+        
+        # Check if we should install models at runtime
+        should_install = os.environ.get('LT_INSTALL_MODELS', '').lower() in ['1', 'true', 'yes', 'y']
+        force_install = install_models or should_install
+        
         if update_models:
             check_and_install_models(load_only_lang_codes=load_only, update=update_models)
         else:
-            check_and_install_models(force=install_models, load_only_lang_codes=load_only)
+            check_and_install_models(force=force_install, load_only_lang_codes=load_only)
     except Exception as e:
         print("Cannot update models (normal if you're offline): %s" % str(e))
 

@@ -25,13 +25,12 @@ RUN ./venv/bin/pip install Babel==2.12.1 && ./venv/bin/python scripts/compile_lo
 
 FROM python:3.11.11-slim-bullseye
 
-# By default do NOT install models during image build on hosted platforms like Render
-# (model installation can fail due to network, LFS or environment constraints). You
-# can enable model install at build-time by passing --build-arg with_models=true.
+# Install models at runtime for Render compatibility
 ARG with_models=false
 ARG models="en,hi,mr"
 ENV LT_SKIP_MODEL_INSTALL=false
 ENV LT_LOAD_ONLY=en,hi,mr
+ENV LT_INSTALL_MODELS=true
 
 RUN addgroup --system --gid 1032 libretranslate && adduser --system --uid 1032 libretranslate && mkdir -p /home/libretranslate/.local && chown -R libretranslate:libretranslate /home/libretranslate/.local
 USER libretranslate
@@ -44,5 +43,5 @@ COPY --from=builder --chown=1032:1032 /app/venv/bin/ltmanage /usr/bin/
 EXPOSE 5000
 # Start the server from this repository's code instead of the pip CLI.
 # Use a login shell so the container expands $PORT at runtime and we run our local main.py.
-ENTRYPOINT ["/bin/sh", "-c", "exec ./venv/bin/python main.py --host 0.0.0.0 --port \"${PORT:-5000}\" --load-only en,hi,mr --threads 4"]
+ENTRYPOINT ["/bin/sh", "-c", "echo 'Starting LibreTranslate with languages: en,hi,mr' && exec ./venv/bin/python main.py --host 0.0.0.0 --port \"${PORT:-5000}\" --load-only en,hi,mr --threads 4"]
 

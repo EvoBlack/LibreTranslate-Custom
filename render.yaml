@@ -12,10 +12,12 @@ services:
       - key: LT_LOAD_ONLY
         value: en,hi,mr
       - key: LT_SKIP_MODEL_INSTALL
-        value: true
+        value: false
       - key: LT_UPDATE_MODELS
         value: false
       - key: LT_WITH_MODELS
         value: false
+      - key: LT_INSTALL_MODELS
+        value: true
       - key: PYTHON_VERSION
         value: 3.11.11
