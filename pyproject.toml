@@ -62,6 +62,7 @@ dependencies = [
     "packaging ==23.1",
     "torch ==2.4.0;python_version<'3.9'",
     "torch ==2.5.0;python_version>='3.9'",
+    "transformers ==4.44.2",
 ]
 
 [project.scripts]

@@ -21,7 +21,7 @@ except Exception:
 
   def get_supported_formats():
     return []
-from flask import Blueprint, Flask, Response, abort, jsonify, render_template, request, send_file, session, url_for, make_response
+from flask import Blueprint, Flask, Response, abort, jsonify, render_template, request, send_file, session, url_for, make_response, has_request_context
 from flask_babel import Babel
 from flask_session import Session
 from flask_swagger import swagger
@@ -81,6 +81,8 @@ def get_upload_dir():
 
 
 def get_req_api_key():
+    if not has_request_context():
+        return None
     if request.is_json:
         json = get_json_dict(request)
         ak = json.get("api_key")
@@ -90,6 +92,8 @@ def get_req_api_key():
     return ak
 
 def get_req_secret():
+    if not has_request_context():
+        return None
     if request.is_json:
         json = get_json_dict(request)
         ak = json.get("secret")
@@ -100,6 +104,8 @@ def get_req_secret():
 
 
 def get_json_dict(request):
+    if not has_request_context():
+        return {}
     d = request.get_json()
     if not isinstance(d, dict):
         abort(400, description=_("Invalid JSON format"))
@@ -107,6 +113,8 @@ def get_json_dict(request):
 
 
 def get_remote_address():
+    if not has_request_context():
+        return "127.0.0.1"
     if request.headers.getlist("X-Forwarded-For"):
         ip = request.headers.getlist("X-Forwarded-For")[0].split(",")[0]
     else:
@@ -115,6 +123,8 @@ def get_remote_address():
     return ip
 
 def get_fingerprint():
+    if not has_request_context():
+        return ""
     return request.headers.get("User-Agent", "") + request.headers.get("Cookie", "")
 
 
@@ -228,6 +238,45 @@ def create_app(args):
     # Create at least two fallback languages to ensure we have fallback options
     languages = [_FallbackLang('en'), _FallbackLang('en')]
 
+  # If a local HF Marathi model exists, expose 'mr' support in the API even if
+  # Argos packages for Marathi are not installed. Actual translation will use
+  # the HF adapter and we deliberately return None for get_translation so the
+  # HF path is preferred.
+  try:
+    from types import SimpleNamespace
+    # _MODEL_DIR resolves to ./models/en-mr-marianmt
+    if hasattr(hf_adapter, '_MODEL_DIR') and hf_adapter._MODEL_DIR.exists():
+      has_mr = any(getattr(l, 'code', '') == 'mr' for l in languages)
+      if not has_mr:
+        class _Lang:
+          def __init__(self, code, name):
+            self.code = code
+            self.name = name
+            # Argos objects expose translations_from entries with .to_lang.code
+            self.translations_from = []
+            self.to_lang = SimpleNamespace(code=code)
+          def get_translation(self, tgt_lang):
+            return None
+
+        mr_lang = _Lang('mr', 'Marathi')
+        # Ensure 'en' exists; if not, add a minimal one
+        en_obj = next(iter([l for l in languages if getattr(l, 'code', '') == 'en']), None)
+        if en_obj is None:
+          en_obj = _Lang('en', 'English')
+          languages.append(en_obj)
+
+        # Declare mutual direction availability for UI/spec building
+        class _Trans:
+          def __init__(self, to_lang):
+            self.to_lang = to_lang
+
+        mr_lang.translations_from.append(_Trans(en_obj))
+        en_obj.translations_from = list(getattr(en_obj, 'translations_from', [])) + [_Trans(mr_lang)]
+
+        languages.append(mr_lang)
+  except Exception:
+    pass
+
   language_pairs = {}
   for lang in languages:
     language_pairs[lang.code] = sorted([l.to_lang.code for l in lang.translations_from])
@@ -282,6 +331,8 @@ def create_app(args):
     from flask_limiter import Limiter
 
     def limits_cost():
+      if not has_request_context():
+        return 1
       req_cost = getattr(request, 'req_cost', 1)
       if args.req_time_cost > 0:
         return max(req_cost, int(math.ceil(getattr(request, 'duration', 0) / args.req_time_cost)))
@@ -291,11 +342,17 @@ def create_app(args):
     def get_limits_key_func():
       if args.api_keys:
         def func():
+          if not has_request_context():
+            return "0.0.0.0"
           ak = get_req_api_key()
           return ak if ak else get_remote_address()
         return func
       else:
-        return get_remote_address
+        def func():
+          if not has_request_context():
+            return "0.0.0.0"
+          return get_remote_address()
+        return func
 
     limiter = Limiter(
       key_func=get_limits_key_func(),
@@ -711,6 +768,10 @@ def create_app(args):
                   type: string
                   description: Error message
         """
+    # If somehow invoked without a proper request context (e.g., during app
+    # initialization via tooling that introspects routes), bail out early.
+    if not has_request_context():
+      return Response('{"error":"Service starting"}', status=503, mimetype='application/json')
     # Ensure all variables are defined
     q = None
     source_lang = None
@@ -1126,6 +1187,8 @@ def create_app(args):
                   type: string
                   description: Error message
         """
+        if not has_request_context():
+            return Response('{"error":"Service starting"}', status=503, mimetype='application/json')
         if request.is_json:
             json = get_json_dict(request)
             q = json.get("q")
@@ -1274,6 +1337,8 @@ def create_app(args):
                   type: string
                   description: Error message
         """
+        if not has_request_context():
+            return Response('{"error":"Service starting"}', status=503, mimetype='application/json')
         if not args.suggestions:
             abort(403, description=_("Suggestions are disabled on this server."))
 
@@ -1315,17 +1380,18 @@ def create_app(args):
 
     limiter.init_app(app)
 
-    swag = swagger(app)
-    swag["basePath"] = args.url_prefix if args.url_prefix != "" else "/"
-    swag["info"]["version"] = get_version()
-    swag["info"]["title"] = "LibreTranslate"
-    swag["info"]["description"] = "Free and Open Source Machine Translation API."
-    swag["info"]["license"] = {"name": "AGPL-3.0"}
-
     @app.route(api_url)
     @limiter.exempt
     def spec():
-        return jsonify(lazy_swag(swag))
+        # Build Swagger spec lazily under a request context to avoid touching
+        # any request-bound objects at import/startup time.
+        _swag = swagger(app)
+        _swag["basePath"] = args.url_prefix if args.url_prefix != "" else "/"
+        _swag["info"]["version"] = get_version()
+        _swag["info"]["title"] = "LibreTranslate"
+        _swag["info"]["description"] = "Free and Open Source Machine Translation API."
+        _swag["info"]["license"] = {"name": "AGPL-3.0"}
+        return jsonify(lazy_swag(_swag))
 
     app.config["BABEL_TRANSLATION_DIRECTORIES"] = 'locales'
 

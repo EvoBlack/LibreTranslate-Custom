@@ -4,12 +4,12 @@ services:
     env: python
     buildCommand: |
       pip install -e .
-      # Use pre-downloaded samantar model for Marathi; do not retrain
-      python scripts/install_models.py --load_only_lang_codes en,hi,mr
-    startCommand: python -m libretranslate --host 0.0.0.0 --port $PORT --load-only en,hi,mr
+      # Install only en,hi via Argos; 'mr' provided by local HF model
+      python scripts/install_models.py --load_only_lang_codes en,hi
+    startCommand: python -m libretranslate --host 0.0.0.0 --port $PORT --load-only en,hi
     envVars:
       - key: LT_LOAD_ONLY
-        value: en,hi,mr
+        value: en,hi
       - key: LT_UPDATE_MODELS
         value: true
       - key: LT_SKIP_MODEL_INSTALL
