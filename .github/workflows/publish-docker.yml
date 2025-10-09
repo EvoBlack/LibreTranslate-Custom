@@ -1,11 +1,13 @@
 name: Build and Publish Docker Image
 
 on:
-  push:
-    branches:
-      - main
-    tags:
-      - v*
+  # Disabled - using Render for deployment instead of Docker Hub
+  # push:
+  #   branches:
+  #     - main
+  #   tags:
+  #     - v*
+  workflow_dispatch:
 
 jobs:
   main:
