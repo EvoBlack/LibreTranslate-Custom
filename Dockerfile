@@ -25,7 +25,10 @@ RUN ./venv/bin/pip install Babel==2.12.1 && ./venv/bin/python scripts/compile_lo
 
 FROM python:3.11.11-slim-bullseye
 
-ARG with_models=true
+# By default do NOT install models during image build on hosted platforms like Render
+# (model installation can fail due to network, LFS or environment constraints). You
+# can enable model install at build-time by passing --build-arg with_models=true.
+ARG with_models=false
 ARG models="en,hi,mr"
 ENV LT_SKIP_MODEL_INSTALL=false
 ENV LT_LOAD_ONLY=en,hi,mr
