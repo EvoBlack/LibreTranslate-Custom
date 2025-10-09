@@ -26,9 +26,9 @@ RUN ./venv/bin/pip install Babel==2.12.1 && ./venv/bin/python scripts/compile_lo
 FROM python:3.11.11-slim-bullseye
 
 ARG with_models=true
-ARG models="en,hi,es,fr,de"
+ARG models="en,hi,mr"
 ENV LT_SKIP_MODEL_INSTALL=false
-ENV LT_LOAD_ONLY=en,hi,es,fr,de
+ENV LT_LOAD_ONLY=en,hi,mr
 
 RUN addgroup --system --gid 1032 libretranslate && adduser --system --uid 1032 libretranslate && mkdir -p /home/libretranslate/.local && chown -R libretranslate:libretranslate /home/libretranslate/.local
 USER libretranslate
@@ -39,16 +39,16 @@ WORKDIR /app
 COPY --from=builder --chown=1032:1032 /app/venv/bin/ltmanage /usr/bin/
 
 RUN if [ "$with_models" = "true" ]; then  \
-  # initialize the language models
+  # Use pre-downloaded samantar-based Marathi model and install requested models only
   if [ ! -z "$models" ]; then \
-  ./venv/bin/python scripts/install_models.py --load_only_lang_codes "$models";   \
+    ./venv/bin/python scripts/install_models.py --load_only_lang_codes "$models"; \
   else \
-  ./venv/bin/python scripts/install_models.py;  \
+    ./venv/bin/python scripts/install_models.py; \
   fi \
   fi
 
 EXPOSE 5000
 # Use /bin/sh -c so the shell inside the container expands $PORT at runtime.
 # Provide a default port (5000) if PORT is unset or empty to avoid passing an empty string.
-ENTRYPOINT ["/bin/sh", "-c", "exec ./venv/bin/libretranslate --host 0.0.0.0 --port \"${PORT:-5000}\" --load-only en,hi,es,fr,de"]
+ENTRYPOINT ["/bin/sh", "-c", "exec ./venv/bin/libretranslate --host 0.0.0.0 --port \"${PORT:-5000}\" --load-only en,hi,mr"]
 

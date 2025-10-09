@@ -1,0 +1,40 @@
+data:
+  corpus_1:
+    path_src: models\en-mr-onmt\data\train.en
+    path_tgt: models\en-mr-onmt\data\train.mr
+  valid:
+    path_src: models\en-mr-onmt\data\valid.en
+    path_tgt: models\en-mr-onmt\data\valid.mr
+src_vocab: models\en-mr-onmt\vocab.en
+tgt_vocab: models\en-mr-onmt\vocab.mr
+src_subword_model: models\en-mr-onmt\spm\spm.model
+tgt_subword_model: models\en-mr-onmt\spm\spm.model
+src_subword_type: sentencepiece
+tgt_subword_type: sentencepiece
+save_data: models\en-mr-onmt\data
+save_model: models\en-mr-onmt\model
+world_size: 1
+gpu_ranks: []
+batch_size: 4096
+valid_batch_size: 64
+accum_count: 2
+num_workers: 0
+train_steps: 50000
+valid_steps: 1000
+save_checkpoint_steps: 5000
+keep_checkpoint: 5
+seed: 3435
+model_dtype: fp32
+model_type: text
+enc_layers: 6
+dec_layers: 6
+heads: 8
+hidden_size: 512
+ff_size: 2048
+dropout: 0.1
+position_encoding: true
+optim: adam
+learning_rate: 2.0
+warmup_steps: 8000
+decay_method: noam
+max_grad_norm: 0.0

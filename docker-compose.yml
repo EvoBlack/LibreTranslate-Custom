@@ -12,12 +12,15 @@ services:
       retries: 4
       start_period: 5s
     environment:
-      # Configure for 5 global languages: English, Hindi, Spanish, French, German
-      - LT_LOAD_ONLY=en,hi,es,fr,de
+      # Configure for 6 global languages: English, Hindi, Spanish, French, German, Marathi
+      - LT_LOAD_ONLY=en,hi,mr
       - LT_UPDATE_MODELS=true
+      - LT_SKIP_MODEL_INSTALL=false
     volumes:
       # Keep the models in a docker volume, to avoid re-downloading on startup
       - libretranslate_models:/home/libretranslate/.local:rw
+      # Mount any pre-downloaded samantar model directory (if present) to models/ for persistence
+      - ./samantar:/app/models/samantar:ro
 
 volumes:
   libretranslate_models:

@@ -42,7 +42,8 @@ FROM python:3.11.11-slim-bullseye
 
 # Default environment variables
 ENV PORT=5000
-ENV LT_SKIP_MODEL_INSTALL=true
+ENV LT_SKIP_MODEL_INSTALL=false
+ENV LT_LOAD_ONLY=en,hi,mr
 
 # Create non-root user
 RUN addgroup --system --gid 1032 libretranslate \
@@ -60,9 +61,9 @@ COPY --from=builder --chown=1032:1032 /app/venv/bin/ltmanage /usr/bin/
 # Copy entrypoint from builder (keeps exec bit) into final image
 COPY --from=builder --chown=1032:1032 /app/docker/entrypoint.sh /app/entrypoint.sh
 
-# Optional: Install language models if requested
+# Optional: Install language models if requested. Default 'models' can be passed at build time.
 ARG with_models=false
-ARG models=""
+ARG models="en,hi,mr"
 RUN if [ "$with_models" = "true" ]; then \
         if [ ! -z "$models" ]; then \
             ./venv/bin/python scripts/install_models.py --load_only_lang_codes "$models"; \

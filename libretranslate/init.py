@@ -22,6 +22,44 @@ def boot(load_only=None, update_models=False, install_models=False):
 
 def check_and_install_models(force=False, load_only_lang_codes=None,update=False):
     if len(package.get_installed_packages()) < 2 or force or update:
+        # Best-effort: if a local 'samantar' package/directory is present in the project root,
+        # try to install it first so we can use a pre-downloaded Marathi model instead of retraining.
+        try:
+            from pathlib import Path
+            import shutil
+            import tempfile
+
+            project_root = Path.cwd()
+            local_pkg = project_root / "samantar"
+            local_pkg_file = project_root / "samantar.argosmodel"
+            if local_pkg_file.exists():
+                print(f"Found local argos package {local_pkg_file}; installing locally")
+                try:
+                    package.install_from_path(str(local_pkg_file))
+                except Exception as e:
+                    print(f"Failed to install local argos package {local_pkg_file}: {e}")
+            elif local_pkg.exists():
+                # If it's a directory and contains metadata.json, zip it and install as .argosmodel
+                if (local_pkg / "metadata.json").exists():
+                    print(f"Found local samantar directory at {local_pkg}; packaging and installing")
+                    tmpdir = tempfile.mkdtemp(prefix="argos_local_")
+                    archive_base = Path(tmpdir) / "samantar_pkg"
+                    shutil.make_archive(str(archive_base), 'zip', root_dir=str(local_pkg))
+                    archive_path = Path(str(archive_base) + ".zip")
+                    argos_path = project_root / "samantar.argosmodel"
+                    if argos_path.exists():
+                        argos_path.unlink()
+                    shutil.move(str(archive_path), str(argos_path))
+                    try:
+                        package.install_from_path(str(argos_path))
+                    except Exception as e:
+                        print(f"Failed to install packaged local samantar model: {e}")
+                else:
+                    print(f"Local samantar path {local_pkg} exists but does not contain metadata.json; skipping local install")
+        except Exception:
+            # Non-fatal: continue to update remote packages if local install fails
+            pass
+
         # Update package definitions from remote
         print("Updating language models")
         package.update_package_index()
