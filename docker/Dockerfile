@@ -61,16 +61,7 @@ COPY --from=builder --chown=1032:1032 /app/venv/bin/ltmanage /usr/bin/
 # Copy entrypoint from builder (keeps exec bit) into final image
 COPY --from=builder --chown=1032:1032 /app/docker/entrypoint.sh /app/entrypoint.sh
 
-# Optional: Install language models if requested. Default 'models' can be passed at build time.
-ARG with_models=false
-ARG models="en,hi,mr"
-RUN if [ "$with_models" = "true" ]; then \
-        if [ ! -z "$models" ]; then \
-            ./venv/bin/python scripts/install_models.py --load_only_lang_codes "$models"; \
-        else \
-            ./venv/bin/python scripts/install_models.py; \
-        fi \
-    fi
+# Skip model installation - use local models from models/ directory
 
 # Expose port
 EXPOSE ${PORT}
