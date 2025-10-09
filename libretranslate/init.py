@@ -17,16 +17,24 @@ def boot(load_only=None, update_models=False, install_models=False):
         should_install = os.environ.get('LT_INSTALL_MODELS', '').lower() in ['1', 'true', 'yes', 'y']
         force_install = install_models or should_install
         
+        print(f"Starting model installation: force={force_install}, load_only={load_only}")
+        
         if update_models:
             check_and_install_models(load_only_lang_codes=load_only, update=update_models)
         else:
             check_and_install_models(force=force_install, load_only_lang_codes=load_only)
+            
+        print("Model installation completed successfully")
     except Exception as e:
         print("Cannot update models (normal if you're offline): %s" % str(e))
+        # Don't fail completely - let the service start with fallback languages
 
 
 def check_and_install_models(force=False, load_only_lang_codes=None,update=False):
-    if len(package.get_installed_packages()) < 2 or force or update:
+    installed_packages = package.get_installed_packages()
+    print(f"Found {len(installed_packages)} installed packages")
+    
+    if len(installed_packages) < 2 or force or update:
         # Best-effort: if a local 'samantar' package/directory is present in the project root,
         # try to install it first so we can use a pre-downloaded Marathi model instead of retraining.
         try:

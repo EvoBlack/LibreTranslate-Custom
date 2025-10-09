@@ -41,7 +41,6 @@ WORKDIR /app
 COPY --from=builder --chown=1032:1032 /app/venv/bin/ltmanage /usr/bin/
 
 EXPOSE 5000
-# Start the server from this repository's code instead of the pip CLI.
-# Use a login shell so the container expands $PORT at runtime and we run our local main.py.
-ENTRYPOINT ["/bin/sh", "-c", "echo 'Starting LibreTranslate with languages: en,hi,mr' && exec ./venv/bin/python main.py --host 0.0.0.0 --port \"${PORT:-5000}\" --load-only en,hi,mr --threads 4"]
+# Start the server with keep-alive for Render free tier
+ENTRYPOINT ["/bin/sh", "-c", "echo 'Starting LibreTranslate with languages: en,hi,mr' && exec ./venv/bin/python start_server.py --host 0.0.0.0 --port \"${PORT:-5000}\" --load-only en,hi,mr --threads 4"]
 

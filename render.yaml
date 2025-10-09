@@ -5,7 +5,7 @@ services:
     buildCommand: |
       pip uninstall -y libretranslate || true
       pip install --no-cache-dir -e .
-    startCommand: python main.py --host 0.0.0.0 --port $PORT --load-only en,hi,mr --threads 4
+    startCommand: python start_server.py
     envVars:
       - key: PORT
         value: 5000
@@ -18,6 +18,8 @@ services:
       - key: LT_WITH_MODELS
         value: false
       - key: LT_INSTALL_MODELS
+        value: true
+      - key: RENDER
         value: true
       - key: PYTHON_VERSION
         value: 3.11.11

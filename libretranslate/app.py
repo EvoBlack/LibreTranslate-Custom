@@ -539,6 +539,16 @@ def create_app(args):
 
         return resp
 
+    @bp.route("/health")
+    @limiter.exempt
+    def health():
+        """Health check endpoint for Render"""
+        return jsonify({
+            "status": "healthy",
+            "version": get_version(),
+            "languages": len(languages) if 'languages' in locals() else 0
+        })
+
     @bp.route("/js/app.js")
     @limiter.exempt
     def appjs():
