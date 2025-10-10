@@ -1,5 +1,3 @@
-# Use the entrypoint script which activates venv and starts the app
-ENTRYPOINT ["/app/entrypoint.sh"]
 FROM python:3.11.11-slim-bullseye AS builder
 
 WORKDIR /app
@@ -44,5 +42,7 @@ COPY --from=builder --chown=1032:1032 /app/venv/bin/ltmanage /usr/bin/
 
 EXPOSE 5000
 # Start the server with keep-alive for Render free tier
+
+ENTRYPOINT ["/app/entrypoint.sh"]
 
 
