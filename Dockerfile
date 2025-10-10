@@ -46,5 +46,5 @@ USER libretranslate
 # Expose port
 EXPOSE ${PORT}
 
-# Start the application directly
-CMD ["python", "main.py", "--host", "0.0.0.0", "--port", "5000", "--load-only", "en,hi,mr", "--threads", "4"]
+# Start the application using our custom startup script
+CMD ["python", "start_app.py"]
