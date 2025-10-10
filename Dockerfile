@@ -31,11 +31,13 @@ COPY docker/entrypoint.sh /app/docker/entrypoint.sh
 RUN chmod +x /app/docker/entrypoint.sh
 
 # Install dependencies and compile translations
-RUN ./venv/bin/pip install Babel==2.12.1 \
+RUN ./venv/bin/pip install --no-cache-dir --upgrade pip \
+    && ./venv/bin/pip install --no-cache-dir Babel==2.12.1 \
     && ./venv/bin/python scripts/compile_locales.py \
-    && if [ "$INSTALL_TORCH" = "true" ]; then ./venv/bin/pip install torch==2.2.0 --extra-index-url https://download.pytorch.org/whl/cpu; fi \
-    && ./venv/bin/pip install "numpy<2" \
-    && ./venv/bin/pip install . \
+    && if [ "$INSTALL_TORCH" = "true" ]; then ./venv/bin/pip install --no-cache-dir torch==2.2.0 --extra-index-url https://download.pytorch.org/whl/cpu; fi \
+    && ./venv/bin/pip install --no-cache-dir "numpy<2" \
+    && ./venv/bin/pip install --no-cache-dir -e . \
+    && ./venv/bin/python -c "import flask; print('Flask version:', flask.__version__)" \
     && ./venv/bin/pip cache purge
 
 # ------------------------------
@@ -64,6 +66,9 @@ COPY --from=builder --chown=1032:1032 /app/venv/bin/ltmanage /usr/bin/
 
 # Copy entrypoint from builder (keeps exec bit) into final image
 COPY --from=builder --chown=1032:1032 /app/docker/entrypoint.sh /app/entrypoint.sh
+
+# Verify Flask installation in runtime stage
+RUN /app/venv/bin/python -c "import flask; print('Flask version:', flask.__version__)"
 
 # Skip model installation - use local models from models/ directory
 

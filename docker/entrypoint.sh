@@ -8,12 +8,12 @@ echo "--- Starting App ---"
 # Default PORT if not provided by the environment
 : "${PORT:=5000}"
 
-# Activate venv so all dependencies are available
-        . /app/venv/bin/activate
+# Verify Flask is available before starting
+echo "Verifying Flask installation..."
+/app/venv/bin/python -c "import flask; print('Flask version:', flask.__version__)"
 
 # Download models at runtime if missing
 sh scripts/download_models.sh
-
 
 # Check if models need to be installed
 echo "Checking for installed models..."
@@ -24,4 +24,4 @@ else
 fi
 
 echo "Starting LibreTranslate with languages: en,hi,mr"
-        exec /app/venv/bin/python main.py --host 0.0.0.0 --port "${PORT:-5000}" --load-only en,hi,mr --threads 4
+exec /app/venv/bin/python main.py --host 0.0.0.0 --port "${PORT:-5000}" --load-only en,hi,mr --threads 4
