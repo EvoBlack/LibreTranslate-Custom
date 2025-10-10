@@ -11,6 +11,9 @@ echo "--- Starting App ---"
 # Activate venv so all dependencies are available
 . ./venv/bin/activate
 
+# Download models at runtime if missing
+sh scripts/download_models.sh
+
 exec ./venv/bin/libretranslate --host 0.0.0.0 --port "$PORT"
 
 # Check if models need to be installed
