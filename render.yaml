@@ -1,11 +1,7 @@
 services:
   - type: web
     name: libretranslate
-    env: python
-    buildCommand: |
-      pip uninstall -y libretranslate || true
-      pip install --no-cache-dir -e .
-    startCommand: python start_server.py
+    dockerfilePath: ./Dockerfile
     envVars:
       - key: PORT
         value: 5000
@@ -21,5 +17,3 @@ services:
         value: true
       - key: RENDER
         value: true
-      - key: PYTHON_VERSION
-        value: 3.11.11
