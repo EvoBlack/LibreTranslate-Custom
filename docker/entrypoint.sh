@@ -8,6 +8,11 @@ echo "--- Starting App ---"
 # Default PORT if not provided by the environment
 : "${PORT:=5000}"
 
+# Activate venv so all dependencies are available
+. ./venv/bin/activate
+
+exec ./venv/bin/libretranslate --host 0.0.0.0 --port "$PORT"
+
 # Check if models need to be installed
 echo "Checking for installed models..."
 if [ "$LT_INSTALL_MODELS" = "true" ]; then
