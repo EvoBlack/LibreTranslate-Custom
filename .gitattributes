@@ -1,10 +1,1 @@
 *.py text eol=lf
-Samanantar.en-mr.en filter=lfs diff=lfs merge=lfs -text
-Samanantar.en-mr.mr filter=lfs diff=lfs merge=lfs -text
-Samanantar.en-mr.xml filter=lfs diff=lfs merge=lfs -text
-models/en-mr-onmt/data/train.en filter=lfs diff=lfs merge=lfs -text
-models/en-mr-onmt/data/train.mr filter=lfs diff=lfs merge=lfs -text
-models/en-mr-onmt/spm/joint.txt filter=lfs diff=lfs merge=lfs -text
-models/en-mr-onmt/data/all.en filter=lfs diff=lfs merge=lfs -text
-models/en-mr-onmt/data/all.mr filter=lfs diff=lfs merge=lfs -text
-models/en-mr-onmt/data/valid.mr filter=lfs diff=lfs merge=lfs -text
