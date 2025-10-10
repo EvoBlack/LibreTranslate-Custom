@@ -7,3 +7,6 @@ chart/
 *.yaml
 *.md
 !README.md
+
+# Allow the docker directory
+!docker/

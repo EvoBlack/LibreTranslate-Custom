@@ -1,4 +1,3 @@
-
 import os
 from argostranslate import package, translate
 from packaging import version
@@ -103,6 +102,9 @@ def check_and_install_models(force=False, load_only_lang_codes=None,update=False
             if not available_packages:
                 raise ValueError("no available package")
             print("Keep %s models" % len(available_packages))
+        # Restrict model downloads to English and Hindi
+        if load_only_lang_codes is None:
+            load_only_lang_codes = ['en', 'hi']
 
         # Download and install all available packages
         for available_package in available_packages:

@@ -24,6 +24,9 @@ RUN python -m venv venv && ./venv/bin/pip install --no-cache-dir --upgrade pip
 # Copy project files
 COPY . .
 
+# Copy entrypoint.sh explicitly to the correct location
+COPY docker/entrypoint.sh /app/docker/entrypoint.sh
+
 # Make entrypoint executable in the builder image so the exec bit is preserved when copying
 RUN chmod +x /app/docker/entrypoint.sh
 
