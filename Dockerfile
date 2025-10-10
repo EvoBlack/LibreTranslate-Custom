@@ -23,6 +23,10 @@ RUN ./venv/bin/pip install Babel==2.12.1 && ./venv/bin/python scripts/compile_lo
   && ./venv/bin/pip install . \
   && ./venv/bin/pip cache purge
 
+# Install dependencies from requirements.txt
+COPY requirements.txt .
+RUN ./venv/bin/pip install -r requirements.txt
+
 FROM python:3.11.11-slim-bullseye
 
 # Install models at runtime for Render compatibility
