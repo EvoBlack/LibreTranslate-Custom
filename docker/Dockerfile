@@ -47,29 +47,8 @@ RUN echo "Installing Argos models for English-Hindi-Marathi..." \
 
 # VERIFY models can be loaded and used (fail-fast during build)
 RUN echo "Testing model loading and translation..." \
-    && ./venv/bin/python -c "\
-from argostranslate import translate; \
-import sys; \
-print('Loading installed languages...'); \
-langs = translate.get_installed_languages(); \
-if len(langs) == 0: \
-    print('✗ FATAL: No languages installed!'); \
-    sys.exit(1); \
-codes = {lang.code for lang in langs}; \
-print(f'Found languages: {codes}'); \
-if 'en' not in codes or 'hi' not in codes: \
-    print(f'✗ FATAL: Missing en or hi. Found: {codes}'); \
-    sys.exit(1); \
-en = next(l for l in langs if l.code == 'en'); \
-hi = next(l for l in langs if l.code == 'hi'); \
-en_to_hi = en.get_translation(hi); \
-if not en_to_hi: \
-    print('✗ FATAL: No en→hi translation available'); \
-    sys.exit(1); \
-test_result = en_to_hi.translate('Hello'); \
-print(f'✓ Translation test: Hello → {test_result}'); \
-print('✓ All model verification passed!'); \
-" && echo "✓ Models verified successfully during build"
+    && ./venv/bin/python scripts/verify_models.py en hi mr \
+    && echo "✓ Models verified successfully during build"
 
 # ------------------------------
 # Stage 2: Runtime

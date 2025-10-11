@@ -70,12 +70,21 @@ try:
     en_lang = next((lang for lang in installed_languages if lang.code == 'en'), None)
     hi_lang = next((lang for lang in installed_languages if lang.code == 'hi'), None)
     
-    if not en_lang or not hi_lang:
-        print("✗ FATAL: Could not find English or Hindi language objects")
+    if not en_lang:
+        print("✗ FATAL: Could not find English language object")
+        print(f"  Available languages: {[lang.code for lang in installed_languages]}")
+        sys.exit(1)
+    
+    if not hi_lang:
+        print("✗ FATAL: Could not find Hindi language object")
+        print(f"  Available languages: {[lang.code for lang in installed_languages]}")
         sys.exit(1)
     
     # Pre-load translations for both directions
+    print("Loading English → Hindi translator...")
     en_to_hi = en_lang.get_translation(hi_lang)
+    
+    print("Loading Hindi → English translator...")
     hi_to_en = hi_lang.get_translation(en_lang)
     
     if not en_to_hi:
@@ -88,10 +97,16 @@ try:
     # Test translations to ensure models work
     print("Testing English → Hindi translation...")
     test_en_result = en_to_hi.translate("Hello")
+    if not test_en_result or test_en_result.strip() == '':
+        print("✗ FATAL: Translation returned empty result")
+        sys.exit(1)
     print(f"  Test result: 'Hello' → '{test_en_result}'")
     
     print("Testing Hindi → English translation...")
     test_hi_result = hi_to_en.translate("नमस्ते")
+    if not test_hi_result or test_hi_result.strip() == '':
+        print("✗ FATAL: Translation returned empty result")
+        sys.exit(1)
     print(f"  Test result: 'नमस्ते' → '{test_hi_result}'")
     
     print("✓ Translation models loaded and tested successfully")
