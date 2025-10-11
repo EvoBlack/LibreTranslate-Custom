@@ -26,7 +26,9 @@ COPY . .
 RUN python scripts/compile_locales.py \
     && pip install --no-cache-dir -e . \
     && python -c "import flask; print('Flask version:', flask.__version__)" \
-    && python -c "import libretranslate; print('LibreTranslate imported successfully')"
+    && python -c "import libretranslate; print('LibreTranslate imported successfully')" \
+    && python scripts/install_models.py --load_only_lang_codes en,hi,mr \
+    && python -c "from argostranslate import translate; print('Installed languages:', [str(lang) for lang in translate.get_installed_languages()])"
 
 # Create non-root user
 RUN addgroup --system --gid 1032 libretranslate \
@@ -36,9 +38,10 @@ RUN addgroup --system --gid 1032 libretranslate \
 
 # Set environment variables
 ENV PORT=5000
-ENV LT_SKIP_MODEL_INSTALL=false
+ENV LT_SKIP_MODEL_INSTALL=true
 ENV LT_LOAD_ONLY=en,hi,mr
-ENV LT_INSTALL_MODELS=true
+ENV LT_INSTALL_MODELS=false
+ENV LT_UPDATE_MODELS=false
 
 # Switch to non-root user
 USER libretranslate
