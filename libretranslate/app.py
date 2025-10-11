@@ -210,6 +210,21 @@ def create_app(args):
   boot(args.load_only, args.update_models, args.force_update_models)
 
   from libretranslate.language import load_languages
+  
+  # CRITICAL: Mark ready immediately after boot completes
+  # Models are loaded by boot(), safe to accept requests now
+  try:
+    import sys
+    sys.stdout.write("\n>>> ABOUT TO MARK READY IN create_app() <<<\n")
+    sys.stdout.flush()
+    from libretranslate.readiness import mark_ready
+    mark_ready()
+    sys.stdout.write("\n>>> MARK READY CALLED SUCCESSFULLY IN create_app() <<<\n\n")
+    sys.stdout.flush()
+  except Exception as e:
+    import sys
+    sys.stdout.write(f"\n>>> ERROR: Could not mark ready: {e} <<<\n\n")
+    sys.stdout.flush()
 
   swagger_url = args.url_prefix + "/docs"  # Swagger UI (w/o trailing '/')
   api_url = "/spec"

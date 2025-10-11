@@ -17,20 +17,20 @@ def verify_models(required_languages=None):
         langs = translate.get_installed_languages()
         
         if len(langs) == 0:
-            print('✗ FATAL: No languages installed!')
+            print('[ERROR] FATAL: No languages installed!')
             return False
         
         codes = {lang.code for lang in langs}
-        print(f'✓ Found {len(langs)} languages: {sorted(codes)}')
+        print(f'[OK] Found {len(langs)} languages: {sorted(codes)}')
         
         # Check for required languages
         missing = required_languages - codes
         if missing:
-            print(f'✗ FATAL: Missing required languages: {missing}')
+            print(f'[ERROR] FATAL: Missing required languages: {missing}')
             print(f'  Found: {codes}')
             return False
         
-        print(f'✓ Required languages present: {required_languages}')
+        print(f'[OK] Required languages present: {required_languages}')
         
         # Test translation (en -> hi)
         if 'en' in codes and 'hi' in codes:
@@ -39,24 +39,24 @@ def verify_models(required_languages=None):
             
             en_to_hi = en.get_translation(hi)
             if not en_to_hi:
-                print('✗ FATAL: No en→hi translation available')
+                print('[ERROR] FATAL: No en->hi translation available')
                 return False
             
-            print('Testing en→hi translation...')
+            print('Testing en->hi translation...')
             test_result = en_to_hi.translate('Hello')
-            print(f'  "Hello" → "{test_result}"')
+            print(f'  "Hello" -> "{test_result}"')
             
             if not test_result or test_result.strip() == '':
-                print('✗ FATAL: Translation returned empty result')
+                print('[ERROR] FATAL: Translation returned empty result')
                 return False
             
-            print('✓ Translation test passed!')
+            print('[OK] Translation test passed!')
         
-        print('✓ All model verification passed!')
+        print('[OK] All model verification passed!')
         return True
         
     except Exception as e:
-        print(f'✗ FATAL: Model verification failed with exception:')
+        print(f'[ERROR] FATAL: Model verification failed with exception:')
         print(f'  {type(e).__name__}: {e}')
         import traceback
         traceback.print_exc()

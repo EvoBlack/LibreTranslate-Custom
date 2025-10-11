@@ -266,8 +266,13 @@ def main():
     # CRITICAL: Mark application as READY after create_app completes
     # Models are now loaded and verified in create_app -> boot()
     # Safe to accept requests now
+    print("\n" + "=" * 60)
+    print("[UNLOCKED] MARKING APPLICATION AS READY")
+    print("=" * 60)
     from libretranslate.readiness import mark_ready
     mark_ready()
+    print("[OK] Application is NOW accepting requests")
+    print("=" * 60 + "\n")
 
     if '--wsgi' in sys.argv:
         return app

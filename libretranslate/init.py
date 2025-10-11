@@ -21,16 +21,16 @@ def boot(load_only=None, update_models=False, install_models=False):
                 missing = required_codes - installed_codes
                 if missing:
                     error_msg = f"FATAL: Required language models missing: {missing}. Found: {installed_codes}"
-                    print(f"✗ {error_msg}")
+                    print(f"[ERROR] {error_msg}")
                     raise RuntimeError(error_msg)
-                print(f"✓ All required models ({load_only}) are installed")
+                print(f"[OK] All required models ({load_only}) are installed")
             
             if len(installed_packages) == 0:
                 error_msg = "FATAL: No translation models installed! Please install models during Docker build."
-                print(f"✗ {error_msg}")
+                print(f"[ERROR] {error_msg}")
                 raise RuntimeError(error_msg)
             
-            print(f"✓ Model verification passed: {len(installed_packages)} packages installed")
+            print(f"[OK] Model verification passed: {len(installed_packages)} packages installed")
             return
         
         # Check if we should install models at runtime
@@ -50,12 +50,12 @@ def boot(load_only=None, update_models=False, install_models=False):
         installed_packages = package.get_installed_packages()
         if len(installed_packages) == 0:
             error_msg = "FATAL: Model installation completed but no packages found!"
-            print(f"✗ {error_msg}")
+            print(f"[ERROR] {error_msg}")
             raise RuntimeError(error_msg)
-        print(f"✓ Verification: {len(installed_packages)} packages installed")
+        print(f"[OK] Verification: {len(installed_packages)} packages installed")
         
     except Exception as e:
-        print("✗ ERROR during model initialization: %s" % str(e))
+        print("[ERROR] ERROR during model initialization: %s" % str(e))
         # Re-raise the exception to fail-fast instead of silently continuing
         raise
 
