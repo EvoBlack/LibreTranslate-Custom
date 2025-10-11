@@ -1,0 +1,6 @@
+# Simple Translation API - Minimal Dependencies
+Flask==2.2.5
+flask-cors==4.0.0
+argostranslate==1.9.6
+Werkzeug==2.3.8
+

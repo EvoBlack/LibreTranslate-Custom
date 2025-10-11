@@ -6,24 +6,23 @@ import threading
 from flask import jsonify, make_response
 from werkzeug.exceptions import ServiceUnavailable
 
-# Global readiness flag
-_ready = threading.Event()
-_models_loaded = False
+# Global readiness flag - SIMPLE BOOLEAN
+_ready_flag = False
 
 def mark_ready():
     """Mark the application as ready to accept requests."""
-    global _models_loaded
-    _models_loaded = True
-    _ready.set()
+    global _ready_flag
+    _ready_flag = True
     import sys
-    sys.stdout.write("\n\n[OK][OK][OK] READINESS: Application marked as READY - accepting requests [OK][OK][OK]\n")
-    sys.stdout.write(f"[OK][OK][OK] READINESS: Event is_set = {_ready.is_set()} [OK][OK][OK]\n")
-    sys.stdout.write(f"[OK][OK][OK] READINESS: _ready object id = {id(_ready)} [OK][OK][OK]\n\n")
+    sys.stdout.write("\n\n[OK][OK][OK] READINESS: Application marked as READY [OK][OK][OK]\n")
+    sys.stdout.write(f"[OK][OK][OK] READINESS: _ready_flag = {_ready_flag} [OK][OK][OK]\n")
+    sys.stdout.write(f"[OK][OK][OK] READINESS: module id = {id(__name__)} [OK][OK][OK]\n\n")
     sys.stdout.flush()
 
 def is_ready():
     """Check if the application is ready."""
-    return _ready.is_set()
+    global _ready_flag
+    return _ready_flag
 
 def wait_until_ready(timeout=120):
     """Wait until the application is ready."""

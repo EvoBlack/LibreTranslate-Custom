@@ -1436,9 +1436,37 @@ def create_app(args):
     swaggerui_blueprint.url_prefix = "/docs"
     app.register_blueprint(swaggerui_blueprint)
 
-    # Install readiness middleware - blocks ALL requests until models are loaded
+    # Install readiness CHECK using Flask's before_request
     # This ensures 100% elimination of 503 errors during startup
-    from libretranslate.readiness import init_readiness_middleware
-    app = init_readiness_middleware(app)
+    from libretranslate.readiness import is_ready
+    from flask import jsonify, make_response
+    
+    @app.before_request
+    def check_readiness():
+        """Block all requests until application is ready."""
+        from flask import request
+        import sys
+        
+        # Allow health check endpoints
+        if request.path in ['/health', '/ready', '/_health', '/_ready']:
+            if is_ready():
+                return None  # Allow request to proceed
+            else:
+                response = make_response(jsonify({"status":"starting","message":"Models are loading"}), 503)
+                response.headers['Retry-After'] = '10'
+                return response
+        
+        # For all other endpoints, block if not ready
+        if not is_ready():
+            sys.stdout.write(f"[FLASK BEFORE_REQUEST] BLOCKING {request.path} - NOT READY!\n")
+            sys.stdout.flush()
+            response = make_response(jsonify({"error":"Service starting"}), 503)
+            response.headers['Retry-After'] = '10'
+            return response
+        
+        # Ready - allow request
+        sys.stdout.write(f"[FLASK BEFORE_REQUEST] ALLOWING {request.path} - READY!\n")
+        sys.stdout.flush()
+        return None
 
     return app
