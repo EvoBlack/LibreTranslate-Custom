@@ -22,11 +22,11 @@ sys.argv = valid_args
 print("Filtered sys.argv:", sys.argv)
 
 # Ensure models are properly loaded before starting
-print("Pre-loading models...")
+print("Pre-loading English-Hindi models...")
 try:
     from libretranslate.init import boot
-    boot(load_only=['en', 'hi', 'mr'], install_models=False)
-    print("Models pre-loaded successfully")
+    boot(load_only=['en', 'hi'], install_models=False)
+    print("English-Hindi models pre-loaded successfully")
 except Exception as e:
     print(f"Model pre-loading warning: {e}")
 
