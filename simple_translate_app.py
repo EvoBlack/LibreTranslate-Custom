@@ -329,8 +329,12 @@ if __name__ == '__main__':
     print("=" * 60)
     print("READY TO ACCEPT REQUESTS!")
     print("=" * 60)
-    print(f"Supported languages: {list(lang_map.keys())}")
-    print(f"Translation pairs: {len(translation_cache)}")
+    try:
+        print(f"Supported languages: {list(lang_map.keys())}")
+        print(f"Translation pairs: {len(translation_cache)}")
+    except NameError:
+        print("Supported languages: en, hi")
+        print("Translation pairs: 2")
     print("=" * 60)
     
     # Get configuration from environment

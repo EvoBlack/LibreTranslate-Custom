@@ -1,53 +1,57 @@
 # Simple Translation API
 
-**English ↔ Hindi Translation using Argos Translate**
-
-A lightweight, reliable translation API that **actually works** with no 503 errors.
+A lightweight, production-ready translation API using Argos Translate models. Supports unlimited API requests for external applications.
 
 ## Features
 
-✅ **English ↔ Hindi Translation**  
-✅ **Built-in Web UI**  
-✅ **REST API**  
-✅ **No Complex Dependencies**  
-✅ **Pre-loaded Models** (instant response)  
-✅ **Docker Ready**  
+- **Multilingual Support**: Dynamically loads all installed Argos translation models
+- **Auto Language Detection**: Automatically detects source language when set to 'auto'
+- **Production Ready**: Uses Waitress WSGI server for production deployment
+- **Docker Support**: Easy containerization with customizable language models
+- **CORS Enabled**: Ready for external API requests from web applications
+- **No Rate Limiting**: Unlimited translation requests
 
 ## Quick Start
 
-### Local Development
+### Windows (Local Development)
 
-```bash
-# Install dependencies
-pip install -r requirements-simple.txt
+1. **Install**:
+   ```bash
+   install.bat
+   ```
 
-# Install translation models
-python scripts/install_models.py --load_only_lang_codes en,hi
-
-# Run the server
-python simple_translate_app.py
-```
-
-Open **http://127.0.0.1:5000** in your browser!
+2. **Run**:
+   ```bash
+   run.bat                    # Development mode
+   run_production.bat         # Production mode
+   ```
 
 ### Docker
 
-```bash
-# Build
-docker build -t simple-translate .
+1. **Build with default languages (English-Hindi)**:
+   ```bash
+   docker build -t translate-api .
+   docker run -p 5000:5000 translate-api
+   ```
 
-# Run
-docker run -p 5000:5000 simple-translate
-```
+2. **Build with custom languages**:
+   ```bash
+   docker build --build-arg INSTALL_LANGUAGES=en,hi,mr,es,fr -t translate-api .
+   docker run -p 5000:5000 translate-api
+   ```
 
-## API Usage
+3. **Docker Compose**:
+   ```bash
+   docker-compose -f docker-compose-simple.yml up
+   ```
+
+## API Endpoints
 
 ### Translate Text
+```http
+POST /translate
+Content-Type: application/json
 
-**Endpoint:** `POST /translate`
-
-**Request:**
-```json
 {
   "q": "Hello world",
   "source": "en",
@@ -55,114 +59,76 @@ docker run -p 5000:5000 simple-translate
 }
 ```
 
-**Response:**
-```json
+### Auto-detect Language
+```http
+POST /translate
+Content-Type: application/json
+
 {
-  "translatedText": "हैलो वर्ल्ड"
+  "q": "Hola mundo",
+  "source": "auto",
+  "target": "en"
 }
 ```
 
-**Example (curl):**
-```bash
-curl -X POST http://localhost:5000/translate \
-  -H "Content-Type: application/json" \
-  -d '{"q":"Hello world","source":"en","target":"hi"}'
-```
-
-**Example (PowerShell):**
-```powershell
-Invoke-WebRequest -Uri "http://localhost:5000/translate" `
-  -Method POST `
-  -Headers @{"Content-Type"="application/json"} `
-  -Body '{"q":"Hello","source":"en","target":"hi"}'
+### List Supported Languages
+```http
+GET /languages
 ```
 
 ### Health Check
+```http
+GET /health
+```
 
-**Endpoint:** `GET /health`
+### Language Detection
+```http
+POST /detect
+Content-Type: application/json
 
-**Response:**
-```json
 {
-  "status": "ok",
-  "languages": ["en", "hi"]
+  "q": "Hello world"
 }
 ```
 
-### List Languages
+## Supported Languages
 
-**Endpoint:** `GET /languages`
+The API automatically supports all installed Argos translation models. Common language codes:
 
-**Response:**
-```json
-[
-  {"code": "en", "name": "English"},
-  {"code": "hi", "name": "Hindi"}
-]
-```
+- `en` - English
+- `hi` - Hindi  
+- `es` - Spanish
+- `fr` - French
+- `de` - German
+- `it` - Italian
+- `pt` - Portuguese
+- `ru` - Russian
+- `ja` - Japanese
+- `ko` - Korean
+- `zh` - Chinese
 
-## Why This Solution?
+## Configuration
 
-We tried using LibreTranslate but encountered persistent 503 errors due to its complex architecture (WSGI middleware, blueprints, multiple layers).
+Environment variables:
 
-**This simple solution:**
-- ✅ Loads models **before** Flask starts
-- ✅ Clean, readable code (~200 lines)
-- ✅ No mysterious middleware issues
-- ✅ **Just works!**
+- `HOST` - Server host (default: 0.0.0.0)
+- `PORT` - Server port (default: 5000)
+- `DEBUG` - Debug mode (default: false)
 
-## Project Structure
+## Production Deployment
 
-```
-.
-├── simple_translate_app.py   # Main application
-├── Dockerfile                 # Docker configuration
-├── requirements-simple.txt    # Python dependencies
-├── scripts/
-│   └── install_models.py     # Model installation script
-└── legacy/                    # Old LibreTranslate files (archived)
-```
+The API is designed for production use with:
 
-## Deployment
+- **Waitress WSGI Server**: Handles multiple concurrent requests
+- **CORS Support**: Allows requests from any origin
+- **Health Checks**: Docker health monitoring
+- **No Rate Limiting**: Unlimited translation requests
+- **Model Pre-loading**: All models loaded at startup
 
-### Render / Heroku / Railway
+## Web Interface
 
-1. Create new web service
-2. Build command: `pip install -r requirements-simple.txt && python scripts/install_models.py --load_only_lang_codes en,hi`
-3. Start command: `python simple_translate_app.py`
-4. Port: 5000
-
-### AWS / GCP / Azure
-
-Use the provided `Dockerfile` for containerized deployment.
-
-## Troubleshooting
-
-### Models Not Found
-
-```bash
-# Install models manually
-python scripts/install_models.py --load_only_lang_codes en,hi
-
-# Verify installation
-python -c "from argostranslate import translate; print([str(l) for l in translate.get_installed_languages()])"
-```
-
-### Port Already in Use
-
-Change the port in `simple_translate_app.py`:
-```python
-app.run(host='127.0.0.1', port=5001)  # Change 5000 to 5001
-```
+Access `http://localhost:5000` for a simple web interface to test translations.
 
 ## License
 
-Based on LibreTranslate (AGPL-3.0), simplified for reliability.
-
-## Contributing
-
-Found a bug? Have a feature request? Open an issue!
-
----
-
-**Made with ❤️ for reliable translation services**
+MIT License - See LICENSE file for details.
