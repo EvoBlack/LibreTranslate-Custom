@@ -1,6 +1,12 @@
+#!/usr/bin/env python
 import sys
+import os
+import traceback
 
 # Debug: Print original arguments
+print("=" * 60)
+print("LibreTranslate Startup - English-Hindi Translation")
+print("=" * 60)
 print("Original sys.argv:", sys.argv)
 
 # Filter out invalid arguments that might be added by external sources
@@ -18,32 +24,96 @@ for i, arg in enumerate(sys.argv):
 
 # Update sys.argv with only valid arguments
 sys.argv = valid_args
-
 print("Filtered sys.argv:", sys.argv)
+print()
 
-# Ensure models are properly loaded before starting
-print("Pre-loading English-Hindi models...")
+# [STEP 1/4] Initialize service with fail-fast
+print("[1/4] Initializing service...")
 try:
     from libretranslate.init import boot
+    # Skip model installation - models should already be installed during Docker build
     boot(load_only=['en', 'hi'], install_models=False)
-    print("English-Hindi models pre-loaded successfully")
-    
-    # Additional verification
-    from argostranslate import translate
-    installed_languages = [str(lang) for lang in translate.get_installed_languages()]
-    print(f"Verified installed languages: {installed_languages}")
-    
-    # Wait a bit more to ensure everything is ready
-    import time
-    print("Waiting 5 seconds for models to fully initialize...")
-    time.sleep(5)
-    print("Models initialization complete!")
-    
+    print("✓ Service initialized")
 except Exception as e:
-    print(f"Model pre-loading warning: {e}")
+    print(f"✗ FATAL: Service initialization failed: {e}")
+    traceback.print_exc()
+    sys.exit(1)
+
+# [STEP 2/4] Verify Argos models are installed
+print("\n[2/4] Verifying Argos models...")
+try:
+    from argostranslate import translate
+    installed_languages = translate.get_installed_languages()
+    
+    if len(installed_languages) == 0:
+        print("✗ FATAL: No Argos models installed!")
+        sys.exit(1)
+    
+    installed_lang_codes = {lang.code for lang in installed_languages}
+    print(f"✓ Found {len(installed_languages)} languages: {sorted(installed_lang_codes)}")
+    
+    # Verify English and Hindi are available
+    if 'en' not in installed_lang_codes or 'hi' not in installed_lang_codes:
+        print(f"✗ FATAL: Missing required languages (en/hi). Found: {installed_lang_codes}")
+        sys.exit(1)
+    
+    print("✓ English and Hindi models verified")
+except Exception as e:
+    print(f"✗ FATAL: Model verification failed: {e}")
+    traceback.print_exc()
+    sys.exit(1)
+
+# [STEP 3/4] Pre-load translation models
+print("\n[3/4] Pre-loading translation models...")
+try:
+    # Get English and Hindi language objects
+    en_lang = next((lang for lang in installed_languages if lang.code == 'en'), None)
+    hi_lang = next((lang for lang in installed_languages if lang.code == 'hi'), None)
+    
+    if not en_lang or not hi_lang:
+        print("✗ FATAL: Could not find English or Hindi language objects")
+        sys.exit(1)
+    
+    # Pre-load translations for both directions
+    en_to_hi = en_lang.get_translation(hi_lang)
+    hi_to_en = hi_lang.get_translation(en_lang)
+    
+    if not en_to_hi:
+        print("✗ FATAL: English → Hindi translation model not available")
+        sys.exit(1)
+    if not hi_to_en:
+        print("✗ FATAL: Hindi → English translation model not available")
+        sys.exit(1)
+    
+    # Test translations to ensure models work
+    print("Testing English → Hindi translation...")
+    test_en_result = en_to_hi.translate("Hello")
+    print(f"  Test result: 'Hello' → '{test_en_result}'")
+    
+    print("Testing Hindi → English translation...")
+    test_hi_result = hi_to_en.translate("नमस्ते")
+    print(f"  Test result: 'नमस्ते' → '{test_hi_result}'")
+    
+    print("✓ Translation models loaded and tested successfully")
+except Exception as e:
+    print(f"✗ FATAL: Model pre-loading failed: {e}")
+    traceback.print_exc()
+    sys.exit(1)
+
+# [STEP 4/4] Start Flask application
+print("\n[4/4] Starting Flask application...")
+print("=" * 60)
+print("✓ All pre-flight checks passed!")
+print("✓ Models are loaded and ready")
+print("=" * 60)
+print()
 
 from libretranslate import main
 
 if __name__ == "__main__":
-    print("Starting LibreTranslate application...")
-    main()
+    try:
+        main()
+    except Exception as e:
+        print(f"✗ FATAL: Flask application failed to start: {e}")
+        traceback.print_exc()
+        sys.exit(1)

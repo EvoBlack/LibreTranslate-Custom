@@ -10,6 +10,27 @@ def boot(load_only=None, update_models=False, install_models=False):
         # Allow skipping model installation at runtime via environment variable
         if os.environ.get('LT_SKIP_MODEL_INSTALL', '').lower() in ['1', 'true', 'yes', 'y']:
             print("LT_SKIP_MODEL_INSTALL is set; skipping model install/update at runtime")
+            
+            # FAIL-FAST: Verify models are already installed
+            print("Verifying that models are already installed...")
+            installed_packages = package.get_installed_packages()
+            installed_codes = {pkg.from_code for pkg in installed_packages} | {pkg.to_code for pkg in installed_packages}
+            
+            if load_only:
+                required_codes = set(load_only)
+                missing = required_codes - installed_codes
+                if missing:
+                    error_msg = f"FATAL: Required language models missing: {missing}. Found: {installed_codes}"
+                    print(f"✗ {error_msg}")
+                    raise RuntimeError(error_msg)
+                print(f"✓ All required models ({load_only}) are installed")
+            
+            if len(installed_packages) == 0:
+                error_msg = "FATAL: No translation models installed! Please install models during Docker build."
+                print(f"✗ {error_msg}")
+                raise RuntimeError(error_msg)
+            
+            print(f"✓ Model verification passed: {len(installed_packages)} packages installed")
             return
         
         # Check if we should install models at runtime
@@ -24,9 +45,19 @@ def boot(load_only=None, update_models=False, install_models=False):
             check_and_install_models(force=force_install, load_only_lang_codes=load_only)
             
         print("Model installation completed successfully")
+        
+        # FAIL-FAST: Verify models were actually installed
+        installed_packages = package.get_installed_packages()
+        if len(installed_packages) == 0:
+            error_msg = "FATAL: Model installation completed but no packages found!"
+            print(f"✗ {error_msg}")
+            raise RuntimeError(error_msg)
+        print(f"✓ Verification: {len(installed_packages)} packages installed")
+        
     except Exception as e:
-        print("Cannot update models (normal if you're offline): %s" % str(e))
-        # Don't fail completely - let the service start with fallback languages
+        print("✗ ERROR during model initialization: %s" % str(e))
+        # Re-raise the exception to fail-fast instead of silently continuing
+        raise
 
 
 def check_and_install_models(force=False, load_only_lang_codes=None,update=False):
