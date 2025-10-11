@@ -27,10 +27,23 @@ try:
     from libretranslate.init import boot
     boot(load_only=['en', 'hi'], install_models=False)
     print("English-Hindi models pre-loaded successfully")
+    
+    # Additional verification
+    from argostranslate import translate
+    installed_languages = [str(lang) for lang in translate.get_installed_languages()]
+    print(f"Verified installed languages: {installed_languages}")
+    
+    # Wait a bit more to ensure everything is ready
+    import time
+    print("Waiting 5 seconds for models to fully initialize...")
+    time.sleep(5)
+    print("Models initialization complete!")
+    
 except Exception as e:
     print(f"Model pre-loading warning: {e}")
 
 from libretranslate import main
 
 if __name__ == "__main__":
+    print("Starting LibreTranslate application...")
     main()

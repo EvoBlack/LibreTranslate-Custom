@@ -49,5 +49,13 @@ USER libretranslate
 # Expose port
 EXPOSE ${PORT}
 
-# Start the application using main.py (which now filters invalid arguments)
-CMD ["python", "main.py", "--host", "0.0.0.0", "--port", "5000", "--load-only", "en,hi", "--threads", "4"]
+# Create startup script with delay
+RUN echo '#!/bin/bash\n\
+echo "Starting LibreTranslate with 10-second delay..."\n\
+sleep 10\n\
+echo "Starting application..."\n\
+python main.py --host 0.0.0.0 --port 5000 --load-only en,hi --threads 4\n\
+' > /app/start.sh && chmod +x /app/start.sh
+
+# Start the application with delay
+CMD ["/app/start.sh"]
