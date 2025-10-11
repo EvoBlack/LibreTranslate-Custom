@@ -22,12 +22,16 @@ RUN pip install --no-cache-dir --upgrade pip \
 # Copy project files
 COPY . .
 
+# Copy models directory to ensure Marathi models are available
+COPY models/ ./models/
+
 # Compile translations and install the package
 RUN python scripts/compile_locales.py \
     && pip install --no-cache-dir -e . \
     && python -c "import flask; print('Flask version:', flask.__version__)" \
     && python -c "import libretranslate; print('LibreTranslate imported successfully')" \
     && python scripts/install_models.py --load_only_lang_codes en,hi \
+    && python scripts/download_marianmt.py \
     && python -c "from argostranslate import translate; print('Installed languages:', [str(lang) for lang in translate.get_installed_languages()])"
 
 # Create non-root user
@@ -39,7 +43,7 @@ RUN addgroup --system --gid 1032 libretranslate \
 # Set environment variables
 ENV PORT=5000
 ENV LT_SKIP_MODEL_INSTALL=true
-ENV LT_LOAD_ONLY=en,hi
+ENV LT_LOAD_ONLY=en,hi,mr
 ENV LT_INSTALL_MODELS=false
 ENV LT_UPDATE_MODELS=false
 
@@ -50,4 +54,4 @@ USER libretranslate
 EXPOSE ${PORT}
 
 # Start the application using main.py (which now filters invalid arguments)
-CMD ["python", "main.py", "--host", "0.0.0.0", "--port", "5000", "--load-only", "en,hi", "--threads", "4"]
+CMD ["python", "main.py", "--host", "0.0.0.0", "--port", "5000", "--load-only", "en,hi,mr", "--threads", "4"]

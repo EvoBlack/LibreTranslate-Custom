@@ -6,7 +6,7 @@ services:
       - key: PORT
         value: 5000
       - key: LT_LOAD_ONLY
-        value: en,hi
+        value: en,hi,mr
       - key: LT_SKIP_MODEL_INSTALL
         value: true
       - key: LT_UPDATE_MODELS
