@@ -273,18 +273,35 @@ def main():
         if args.debug:
             run_simple(args.host, args.port, app)
         else:
-            from waitress import serve
-
-            url_scheme = "https" if args.ssl else "http"
-            print(f"Running on {url_scheme}://{args.host}:{args.port}{args.url_prefix}")
-
-            serve(
-                app,
-                host=args.host,
-                port=args.port,
-                url_scheme=url_scheme,
-                threads=args.threads
-            )
+            # Try to use waitress for production, fallback to Flask dev server if not available
+            try:
+                from waitress import serve
+                
+                url_scheme = "https" if args.ssl else "http"
+                print(f"✓ Starting production server with Waitress")
+                print(f"Running on {url_scheme}://{args.host}:{args.port}{args.url_prefix}")
+                
+                serve(
+                    app,
+                    host=args.host,
+                    port=args.port,
+                    url_scheme=url_scheme,
+                    threads=args.threads
+                )
+            except ImportError:
+                # Waitress not available, use Flask's built-in server
+                print("⚠ Waitress not found, using Flask development server")
+                print(f"⚠ WARNING: Flask dev server is for development only!")
+                url_scheme = "https" if args.ssl else "http"
+                print(f"Running on {url_scheme}://{args.host}:{args.port}{args.url_prefix}")
+                
+                # Use Flask's built-in server
+                app.run(
+                    host=args.host,
+                    port=args.port,
+                    threaded=True,
+                    debug=False
+                )
 
 
 if __name__ == "__main__":
