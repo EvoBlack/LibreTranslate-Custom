@@ -1,7 +1,9 @@
-# Simple Translation API - Minimal Dependencies
+# Simple Translation API - Production Ready
 Flask==2.2.5
 flask-cors==4.0.0
 argostranslate==1.9.6
 Werkzeug==2.3.8
+waitress==2.1.2
+langdetect==1.0.9
 requests==2.31.0
 numpy<2

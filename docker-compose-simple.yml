@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  translate-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Customize languages here
+        # Examples:
+        #   en,hi = English-Hindi
+        #   en,hi,mr = English-Hindi-Marathi
+        #   en,es,fr,de,it,hi = Multiple languages
+        INSTALL_LANGUAGES: en,hi
+    container_name: simple-translate-api
+    ports:
+      - "5000:5000"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=5000
+      - DEBUG=false
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5000/health').raise_for_status()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 45s
+
+# To use with custom languages:
+# docker-compose -f docker-compose-simple.yml build --build-arg INSTALL_LANGUAGES=en,hi,mr,es
+# docker-compose -f docker-compose-simple.yml up
+

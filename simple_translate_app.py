@@ -59,41 +59,42 @@ print("[2/2] Creating Flask application...")
 app = Flask(__name__)
 CORS(app)  # Enable CORS for API access
 
-# HTML template for web UI
+# HTML template for web UI - Dynamically loaded languages
 HTML_TEMPLATE = """
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Simple Translation API</title>
+    <title>Multilingual Translation API</title>
+    <meta charset="UTF-8">
     <style>
-        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 20px; background: #f5f5f5; }
         h1 { color: #333; }
-        .container { margin: 20px 0; }
-        textarea { width: 100%; height: 100px; padding: 10px; font-size: 14px; }
-        button { background: #4CAF50; color: white; padding: 10px 20px; border: none; cursor: pointer; font-size: 16px; }
+        .container { margin: 20px 0; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        textarea { width: 100%; height: 120px; padding: 12px; font-size: 14px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { background: #4CAF50; color: white; padding: 12px 30px; border: none; cursor: pointer; font-size: 16px; border-radius: 4px; margin: 10px 0; }
         button:hover { background: #45a049; }
-        .result { background: #f0f0f0; padding: 15px; margin-top: 20px; border-radius: 5px; min-height: 50px; }
-        select { padding: 10px; font-size: 14px; margin: 10px 5px; }
-        .status { padding: 10px; background: #4CAF50; color: white; border-radius: 5px; margin-bottom: 20px; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .result { background: #f9f9f9; padding: 15px; margin-top: 10px; border-radius: 4px; min-height: 60px; border: 1px solid #ddd; }
+        select { padding: 10px; font-size: 14px; margin: 10px 5px; border: 1px solid #ddd; border-radius: 4px; min-width: 150px; }
+        .status { padding: 12px; background: #4CAF50; color: white; border-radius: 4px; margin-bottom: 20px; text-align: center; }
+        .info { background: #e3f2fd; padding: 12px; border-radius: 4px; margin-bottom: 15px; border-left: 4px solid #2196F3; }
+        label { font-weight: bold; display: block; margin-bottom: 5px; color: #555; }
+        .swap-btn { background: #2196F3; padding: 8px 16px; font-size: 14px; margin: 0 10px; }
+        .swap-btn:hover { background: #1976D2; }
     </style>
 </head>
 <body>
-    <div class="status">✓ Translation API is READY - Models Loaded!</div>
-    <h1>Simple Translation API</h1>
-    <p>English ↔ Hindi Translation</p>
+    <div class="status">✓ Multilingual Translation API - READY!</div>
+    
+    <h1>Translation API</h1>
+    <div class="info" id="info">Loading supported languages...</div>
     
     <div class="container">
         <label>Source Language:</label>
-        <select id="source">
-            <option value="en">English</option>
-            <option value="hi">Hindi</option>
-        </select>
-        
+        <select id="source"></select>
+        <button class="swap-btn" onclick="swapLanguages()">↔ Swap</button>
         <label>Target Language:</label>
-        <select id="target">
-            <option value="hi">Hindi</option>
-            <option value="en">English</option>
-        </select>
+        <select id="target"></select>
     </div>
     
     <div class="container">
@@ -109,6 +110,37 @@ HTML_TEMPLATE = """
     </div>
     
     <script>
+        let supportedLanguages = [];
+        
+        // Load supported languages on page load
+        async function loadLanguages() {
+            try {
+                const response = await fetch('/languages');
+                supportedLanguages = await response.json();
+                
+                const sourceSelect = document.getElementById('source');
+                const targetSelect = document.getElementById('target');
+                
+                // Populate dropdowns
+                supportedLanguages.forEach(lang => {
+                    const option1 = new Option(lang.name + ' (' + lang.code + ')', lang.code);
+                    const option2 = new Option(lang.name + ' (' + lang.code + ')', lang.code);
+                    sourceSelect.add(option1);
+                    targetSelect.add(option2);
+                });
+                
+                // Set defaults (en -> hi if available)
+                sourceSelect.value = 'en';
+                targetSelect.value = supportedLanguages.length > 1 ? supportedLanguages[1].code : supportedLanguages[0].code;
+                
+                // Update info
+                document.getElementById('info').textContent = 
+                    `${supportedLanguages.length} languages supported | Unlimited API requests`;
+            } catch (error) {
+                document.getElementById('info').textContent = 'Error loading languages';
+            }
+        }
+        
         async function translate() {
             const input = document.getElementById('input').value;
             const source = document.getElementById('source').value;
@@ -141,15 +173,22 @@ HTML_TEMPLATE = """
             }
         }
         
-        // Swap languages when source/target change
-        document.getElementById('source').addEventListener('change', function() {
-            const target = document.getElementById('target');
-            target.value = this.value === 'en' ? 'hi' : 'en';
-        });
-        
-        document.getElementById('target').addEventListener('change', function() {
+        function swapLanguages() {
             const source = document.getElementById('source');
-            source.value = this.value === 'en' ? 'hi' : 'en';
+            const target = document.getElementById('target');
+            const temp = source.value;
+            source.value = target.value;
+            target.value = temp;
+        }
+        
+        // Load languages when page loads
+        window.addEventListener('DOMContentLoaded', loadLanguages);
+        
+        // Allow Enter key to translate
+        document.getElementById('input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                translate();
+            }
         });
     </script>
 </body>
@@ -200,27 +239,118 @@ def translate_text():
         traceback.print_exc()
         return jsonify({'error': str(e)}), 500
 
+@app.route('/detect', methods=['POST'])
+def detect_language():
+    """
+    Language detection endpoint
+    Compatible with LibreTranslate API
+    """
+    try:
+        data = request.get_json()
+        text = data.get('q', '')
+        
+        if not text:
+            return jsonify({'error': 'No text provided'}), 400
+        
+        if LANG_DETECT_AVAILABLE:
+            try:
+                from langdetect import detect_langs
+                detections = detect_langs(text)
+                results = []
+                for det in detections[:5]:  # Top 5 matches
+                    lang_code = det.lang
+                    confidence = det.prob
+                    # Only include if we support this language
+                    if lang_code in lang_map:
+                        results.append({
+                            'language': lang_code,
+                            'confidence': round(confidence, 4)
+                        })
+                
+                if results:
+                    return jsonify(results)
+                else:
+                    # Default to English if no supported language detected
+                    return jsonify([{'language': 'en', 'confidence': 0.5}])
+            except:
+                return jsonify([{'language': 'en', 'confidence': 0.0}])
+        else:
+            # No detection available - default to English
+            return jsonify([{'language': 'en', 'confidence': 0.0}])
+    
+    except Exception as e:
+        print(f"[ERROR] Detection failed: {e}")
+        return jsonify({'error': str(e)}), 500
+
 @app.route('/health')
 def health():
     """Health check endpoint"""
-    return jsonify({'status': 'ok', 'languages': ['en', 'hi']})
+    return jsonify({
+        'status': 'ok',
+        'languages': list(lang_map.keys()),
+        'pairs': len(translation_cache)
+    })
 
 @app.route('/languages')
 def languages():
-    """List supported languages"""
-    return jsonify([
-        {'code': 'en', 'name': 'English'},
-        {'code': 'hi', 'name': 'Hindi'}
-    ])
+    """
+    List all supported languages
+    Compatible with LibreTranslate API
+    """
+    lang_list = []
+    for code, lang_obj in lang_map.items():
+        # Get available translation targets for this language
+        targets = [pair[1] for pair in translation_cache.keys() if pair[0] == code]
+        lang_list.append({
+            'code': code,
+            'name': lang_obj.name,
+            'targets': targets
+        })
+    return jsonify(lang_list)
+
+@app.route('/frontend/settings')
+def frontend_settings():
+    """Frontend settings - compatible with LibreTranslate"""
+    return jsonify({
+        'charLimit': -1,  # Unlimited
+        'frontendTimeout': 500,
+        'language': {
+            'source': {'code': 'en', 'name': 'English'},
+            'target': {'code': 'hi', 'name': 'Hindi'}
+        },
+        'suggestions': False,
+        'supportedFilesFormat': [],
+        'filesTranslation': False,
+        'apiKeys': False
+    })
 
 if __name__ == '__main__':
     print("[OK] Flask application created")
     print("=" * 60)
-    print("✓ READY TO ACCEPT REQUESTS!")
+    print("READY TO ACCEPT REQUESTS!")
     print("=" * 60)
-    print("\nStarting server on http://127.0.0.1:5000")
+    print(f"Supported languages: {list(lang_map.keys())}")
+    print(f"Translation pairs: {len(translation_cache)}")
+    print("=" * 60)
+    
+    # Get configuration from environment
+    host = os.environ.get('HOST', '0.0.0.0')  # 0.0.0.0 for external access
+    port = int(os.environ.get('PORT', '5000'))
+    debug = os.environ.get('DEBUG', 'false').lower() == 'true'
+    
+    print(f"\nStarting server on http://{host}:{port}")
     print("Press Ctrl+C to stop\n")
     
-    # Run Flask
-    app.run(host='127.0.0.1', port=5000, debug=True, threaded=True)
+    if debug:
+        # Development server
+        app.run(host=host, port=port, debug=True, threaded=True)
+    else:
+        # Production server with waitress
+        try:
+            from waitress import serve
+            print("[OK] Using waitress production server")
+            serve(app, host=host, port=port, threads=4)
+        except ImportError:
+            print("[WARNING] waitress not installed, using Flask dev server")
+            app.run(host=host, port=port, threaded=True)
 
