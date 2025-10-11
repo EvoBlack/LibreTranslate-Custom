@@ -118,9 +118,12 @@ except Exception as e:
 # [STEP 4/4] Start Flask application
 print("\n[4/4] Starting Flask application...")
 print("=" * 60)
-print("✓ All pre-flight checks passed!")
-print("✓ Models are loaded and ready")
+print("✓ Pre-flight checks passed!")
+print("✓ Translation models verified and ready")
 print("=" * 60)
+print()
+print("Note: Application will be marked READY after Flask initialization completes")
+print("      No requests will be accepted until models are fully loaded")
 print()
 
 from libretranslate import main

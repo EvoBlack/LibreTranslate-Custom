@@ -1421,4 +1421,9 @@ def create_app(args):
     swaggerui_blueprint.url_prefix = "/docs"
     app.register_blueprint(swaggerui_blueprint)
 
+    # Install readiness middleware - blocks ALL requests until models are loaded
+    # This ensures 100% elimination of 503 errors during startup
+    from libretranslate.readiness import init_readiness_middleware
+    app = init_readiness_middleware(app)
+
     return app
