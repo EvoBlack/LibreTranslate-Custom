@@ -32,6 +32,7 @@ RUN python scripts/compile_locales.py \
     && python -c "import libretranslate; print('LibreTranslate imported successfully')" \
     && python scripts/install_models.py --load_only_lang_codes en,hi \
     && python scripts/download_marianmt.py \
+    && python health_check.py \
     && python -c "from argostranslate import translate; print('Installed languages:', [str(lang) for lang in translate.get_installed_languages()])"
 
 # Create non-root user
@@ -54,4 +55,4 @@ USER libretranslate
 EXPOSE ${PORT}
 
 # Start the application using main.py (which now filters invalid arguments)
-CMD ["python", "main.py", "--host", "0.0.0.0", "--port", "5000", "--load-only", "en,hi,mr", "--threads", "4"]
+CMD ["python", "-c", "import time; print('Starting LibreTranslate in 5 seconds...'); time.sleep(5); import subprocess; subprocess.run(['python', 'main.py', '--host', '0.0.0.0', '--port', '5000', '--load-only', 'en,hi,mr', '--threads', '4'])"]
